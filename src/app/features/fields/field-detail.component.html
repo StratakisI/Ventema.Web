@@ -1,0 +1,196 @@
+@if (field(); as f) {
+  <div class="page-container stack">
+    <div class="header-bar">
+      <div class="title-block">
+        <a mat-button routerLink="/fields">
+          <mat-icon>arrow_back</mat-icon> {{ 'common.back' | t }}
+        </a>
+        <h1>{{ f.name }}</h1>
+      </div>
+
+      <div class="actions">
+        @if (f.myRole >= AccessRole.Editor) {
+          <a mat-stroked-button [routerLink]="['/fields', f.id, 'edit']">
+            <mat-icon>edit</mat-icon> {{ 'common.edit' | t }}
+          </a>
+        }
+        @if (f.myRole === AccessRole.Owner) {
+          <button mat-stroked-button color="warn" (click)="deleteField(f)">
+            <mat-icon>delete</mat-icon> {{ 'common.delete' | t }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Overview & Satellite Map Preview -->
+    <mat-card appearance="outlined">
+      <mat-card-content class="overview-body">
+        <div class="kpi-strip">
+          @if (f.areaStremmata !== null) {
+            <div class="kpi">
+              <span class="label">{{ 'fields.areaStremmata' | t }}</span>
+              <strong>{{ f.areaStremmata }}</strong>
+            </div>
+          }
+          @if (f.totalTreeCount !== null) {
+            <div class="kpi">
+              <span class="label">{{ 'fields.totalTrees' | t }}</span>
+              <strong>{{ f.totalTreeCount }}</strong>
+            </div>
+          }
+          @if (f.primaryVariety) {
+            <div class="kpi">
+              <span class="label">{{ 'fields.primaryVariety' | t }}</span>
+              <strong>{{ f.primaryVariety }}</strong>
+            </div>
+          }
+          <div class="kpi">
+            <span class="label">{{ 'fields.irrigationSection' | t }}</span>
+            <strong>{{ (f.hasIrrigation ? 'fields.irrigatedBadge' : 'fields.rainFedBadge') | t }}</strong>
+          </div>
+        </div>
+
+        @if (f.pinLatitude !== null || f.boundaryGeoJson) {
+          <app-field-map-editor
+            [readonly]="true"
+            [initialLatitude]="f.pinLatitude"
+            [initialLongitude]="f.pinLongitude"
+            [initialGeoJson]="f.boundaryGeoJson">
+          </app-field-map-editor>
+        }
+
+        @if (f.treeGroups.length > 0) {
+          <div class="groups-box">
+            <h3>{{ 'fields.treesSection' | t }}</h3>
+            <mat-chip-set>
+              @for (g of f.treeGroups; track g.id) {
+                <mat-chip>{{ g.label }}: {{ g.treeCount }} 🌳</mat-chip>
+              }
+            </mat-chip-set>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 7-Day GPS Weather & Wet-Weather Access Advisory -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>cloud</mat-icon>
+        <mat-card-title>{{ 'fields.weatherTitle' | t }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="weather-body">
+        @if (weather(); as wx) {
+          <div
+            class="advisory-banner"
+            [class.risk-high]="wx.advisoryLevel === Advisory.HighRainOrMudTrapRisk"
+            [class.risk-caution]="wx.advisoryLevel === Advisory.CautionWetAccess"
+            [class.risk-ok]="wx.advisoryLevel === Advisory.Favorable">
+            {{ ('fields.advisory_' + wx.advisoryCode) | t }}
+          </div>
+
+          @if (wx.days.length > 0) {
+            <div class="forecast-grid">
+              @for (d of wx.days; track d.date) {
+                <div class="day-card">
+                  <div class="date">{{ d.date }}</div>
+                  <div class="temps">{{ d.minTempCelsius }}° – {{ d.maxTempCelsius }}°C</div>
+                  <div class="rain">🌧 {{ d.precipitationProbabilityPercent }}% ({{ d.precipitationMm }} mm)</div>
+                  <div class="wind">💨 {{ d.maxWindSpeedKmh }} km/h</div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Collaborators, Family & Sharecropping (Μισακά) -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>group</mat-icon>
+        <mat-card-title>{{ 'fields.sharingTitle' | t }}</mat-card-title>
+        <mat-card-subtitle>{{ 'fields.sharingSubtitle' | t }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content class="sharing-body">
+        <div class="stakeholder-list">
+          @for (s of f.stakeholders; track s.id) {
+            <div class="stakeholder-row">
+              <div>
+                <strong>{{ s.displayName }}</strong>
+                @if (s.email) {
+                  <span class="muted"> ({{ s.email }})</span>
+                }
+                <div class="splits">
+                  {{ relationshipKey(s.relationshipType) | t }} •
+                  {{ roleKey(s.accessRole) | t }} •
+                  {{ 'fields.netOilShare' | t }}: <strong>{{ s.netOilSharePercent }}%</strong> •
+                  {{ 'fields.expenseShare' | t }}: <strong>{{ s.expenseSharePercent }}%</strong>
+                </div>
+              </div>
+
+              <div class="row-actions">
+                @if (s.invitationToken && f.myRole === AccessRole.Owner) {
+                  <button mat-stroked-button type="button" (click)="copyInviteLink(s.invitationToken)">
+                    <mat-icon>content_copy</mat-icon> {{ 'fields.copyInvite' | t }}
+                  </button>
+                }
+                @if (f.myRole === AccessRole.Owner) {
+                  <button mat-icon-button color="warn" type="button" (click)="removeStakeholder(f.id, s.id)">
+                    <mat-icon>person_remove</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (f.myRole === AccessRole.Owner) {
+          <form [formGroup]="stakeholderForm" (ngSubmit)="addStakeholder(f.id)" class="stakeholder-form">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.stakeholderName' | t }}</mat-label>
+              <input matInput formControlName="externalName" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.stakeholderEmail' | t }}</mat-label>
+              <input matInput type="email" formControlName="email" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.roleViewer' | t }} / {{ 'fields.roleEditor' | t }}</mat-label>
+              <mat-select formControlName="accessRole">
+                <mat-option [value]="AccessRole.Viewer">{{ 'fields.roleViewer' | t }}</mat-option>
+                <mat-option [value]="AccessRole.Editor">{{ 'fields.roleEditor' | t }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.relationshipLabel' | t }}</mat-label>
+              <mat-select formControlName="relationshipType">
+                <mat-option [value]="Relationship.Owner">{{ 'fields.relOwner' | t }}</mat-option>
+                <mat-option [value]="Relationship.Manager">{{ 'fields.relManager' | t }}</mat-option>
+                <mat-option [value]="Relationship.CoOwner">{{ 'fields.relCoOwner' | t }}</mat-option>
+                <mat-option [value]="Relationship.FamilyHelper">{{ 'fields.relFamily' | t }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.netOilShare' | t }}</mat-label>
+              <input matInput type="number" min="0" max="100" formControlName="netOilSharePercent" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.expenseShare' | t }}</mat-label>
+              <input matInput type="number" min="0" max="100" formControlName="expenseSharePercent" />
+            </mat-form-field>
+
+            <button mat-flat-button type="submit" [disabled]="addingStakeholder()">
+              {{ 'fields.addStakeholderBtn' | t }}
+            </button>
+          </form>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

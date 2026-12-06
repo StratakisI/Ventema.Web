@@ -1,0 +1,308 @@
+<div class="page-container">
+  <div class="top-bar">
+    <a mat-button routerLink="/fields">
+      <mat-icon>arrow_back</mat-icon> {{ 'common.back' | t }}
+    </a>
+    <h1>{{ (isEditMode() ? 'fields.editTitle' : 'fields.createTitle') | t }}</h1>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="sections-stack">
+    <!-- 1. Name, Area & Satellite Map -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fields.mapSection' | t }}</mat-card-title>
+        <mat-card-subtitle>{{ 'fields.mapHint' | t }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content class="card-body">
+        <div class="two-col">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.name' | t }}</mat-label>
+            <input matInput formControlName="name" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.areaStremmata' | t }}</mat-label>
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              formControlName="areaStremmata"
+              (input)="onManualAreaInput()" />
+            @if (form.controls.isAreaFromPolygon.value) {
+              <mat-hint>{{ 'fields.autoCalculatedArea' | t }}</mat-hint>
+            }
+            @if (form.controls.areaStremmata.invalid && form.controls.areaStremmata.touched) {
+              <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.ownershipLabel' | t }}</mat-label>
+            <mat-select formControlName="ownershipType" (selectionChange)="updateRentValidators()">
+              <mat-option [value]="Ownership.Owned">{{ 'fields.ownershipOwned' | t }}</mat-option>
+              <mat-option [value]="Ownership.RentedCash">{{ 'fields.ownershipRentedCash' | t }}</mat-option>
+              <mat-option [value]="Ownership.RentedOilPerTree">{{ 'fields.ownershipRentedOilPerTree' | t }}</mat-option>
+              <mat-option [value]="Ownership.Misaka">{{ 'fields.ownershipMisaka' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          @if (form.controls.ownershipType.value === Ownership.RentedCash) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.annualRentCash' | t }}</mat-label>
+              <input matInput type="number" step="1" min="1" formControlName="annualRentCash" />
+              @if (form.controls.annualRentCash.invalid && form.controls.annualRentCash.touched) {
+                <mat-error>{{ 'fields.rentWholeNumberError' | t }}</mat-error>
+              }
+            </mat-form-field>
+          }
+
+          @if (form.controls.ownershipType.value === Ownership.RentedOilPerTree) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.rentOilKgPerTree' | t }}</mat-label>
+              <input matInput type="text" inputmode="decimal" formControlName="rentOilKgPerTree" />
+              @if (form.controls.rentOilKgPerTree.invalid && form.controls.rentOilKgPerTree.touched) {
+                <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
+              }
+            </mat-form-field>
+          }
+
+          @if (form.controls.ownershipType.value !== Ownership.Owned) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.landlordName' | t }}</mat-label>
+              <input matInput formControlName="landlordName" />
+            </mat-form-field>
+          }
+        </div>
+
+        <app-field-map-editor
+          [initialLatitude]="initialLat()"
+          [initialLongitude]="initialLng()"
+          [initialGeoJson]="initialGeoJson()"
+          (geometryChanged)="onGeometryChanged($event)">
+        </app-field-map-editor>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 2. Olive Trees & Mixed Groups -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fields.treesSection' | t }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="card-body">
+        <div class="two-col">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.totalTrees' | t }}</mat-label>
+            <input matInput type="number" formControlName="totalTreeCount" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.primaryVariety' | t }}</mat-label>
+            <input matInput formControlName="primaryVariety" [matAutocomplete]="varietyAuto" />
+            <mat-autocomplete #varietyAuto="matAutocomplete">
+              @for (v of presetVarieties; track v) {
+                <mat-option [value]="v">{{ v }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.ageBracket' | t }}</mat-label>
+            <mat-select formControlName="primaryAgeBracket">
+              <mat-option [value]="AgeBracket.Unknown">{{ 'fields.ageUnknown' | t }}</mat-option>
+              <mat-option [value]="AgeBracket.YoungUnder10">{{ 'fields.ageYoung' | t }}</mat-option>
+              <mat-option [value]="AgeBracket.Productive10To50">{{ 'fields.ageProductive' | t }}</mat-option>
+              <mat-option [value]="AgeBracket.Mature50To100">{{ 'fields.ageMature' | t }}</mat-option>
+              <mat-option [value]="AgeBracket.AncientOver100">{{ 'fields.ageAncient' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.approxAgeYears' | t }}</mat-label>
+            <input matInput type="number" formControlName="approximateAgeYears" />
+          </mat-form-field>
+        </div>
+
+        <div formArrayName="treeGroups" class="groups-stack">
+          @for (group of treeGroups.controls; track $index; let i = $index) {
+            <div [formGroupName]="i" class="group-row">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.groupLabel' | t }}</mat-label>
+                <input matInput formControlName="label" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.groupCount' | t }}</mat-label>
+                <input matInput type="number" formControlName="treeCount" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.ageBracket' | t }}</mat-label>
+                <mat-select formControlName="ageBracket">
+                  <mat-option [value]="AgeBracket.YoungUnder10">{{ 'fields.ageYoung' | t }}</mat-option>
+                  <mat-option [value]="AgeBracket.Productive10To50">{{ 'fields.ageProductive' | t }}</mat-option>
+                  <mat-option [value]="AgeBracket.Mature50To100">{{ 'fields.ageMature' | t }}</mat-option>
+                  <mat-option [value]="AgeBracket.AncientOver100">{{ 'fields.ageAncient' | t }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.purpose' | t }}</mat-label>
+                <mat-select formControlName="purpose">
+                  <mat-option [value]="Purpose.Oil">{{ 'fields.purposeOil' | t }}</mat-option>
+                  <mat-option [value]="Purpose.Table">{{ 'fields.purposeTable' | t }}</mat-option>
+                  <mat-option [value]="Purpose.Dual">{{ 'fields.purposeDual' | t }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <button type="button" mat-icon-button color="warn" (click)="removeTreeGroup(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+
+        <div>
+          <button type="button" mat-stroked-button (click)="addTreeGroup()">
+            <mat-icon>add</mat-icon> {{ 'fields.addTreeGroup' | t }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 3. Terrain, Soil & Rain / Road Accessibility -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fields.terrainAndAccessSection' | t }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="card-body">
+        <div class="two-col">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.terrain' | t }}</mat-label>
+            <mat-select formControlName="terrainType">
+              <mat-option [value]="Terrain.Unknown">{{ 'common.unknown' | t }}</mat-option>
+              <mat-option [value]="Terrain.Flat">{{ 'fields.terrainFlat' | t }}</mat-option>
+              <mat-option [value]="Terrain.GentleSlope">{{ 'fields.terrainGentle' | t }}</mat-option>
+              <mat-option [value]="Terrain.SteepHill">{{ 'fields.terrainSteep' | t }}</mat-option>
+              <mat-option [value]="Terrain.Terraced">{{ 'fields.terrainTerraced' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.soil' | t }}</mat-label>
+            <mat-select formControlName="soilType">
+              <mat-option [value]="Soil.Unknown">{{ 'common.unknown' | t }}</mat-option>
+              <mat-option [value]="Soil.Clay">{{ 'fields.soilClay' | t }}</mat-option>
+              <mat-option [value]="Soil.Sandy">{{ 'fields.soilSandy' | t }}</mat-option>
+              <mat-option [value]="Soil.Loamy">{{ 'fields.soilLoamy' | t }}</mat-option>
+              <mat-option [value]="Soil.Calcareous">{{ 'fields.soilCalcareous' | t }}</mat-option>
+              <mat-option [value]="Soil.Rocky">{{ 'fields.soilRocky' | t }}</mat-option>
+              <mat-option [value]="Soil.Other">{{ 'fields.soilOther' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.roadAccess' | t }}</mat-label>
+            <mat-select formControlName="roadAccessType">
+              <mat-option [value]="Road.Unknown">{{ 'common.unknown' | t }}</mat-option>
+              <mat-option [value]="Road.PavedRoad">{{ 'fields.roadPaved' | t }}</mat-option>
+              <mat-option [value]="Road.PassableRuralRoad">{{ 'fields.roadPassable' | t }}</mat-option>
+              <mat-option [value]="Road.Rough4x4Only">{{ 'fields.roadRough4x4' | t }}</mat-option>
+              <mat-option [value]="Road.FootpathOnly">{{ 'fields.roadFootpath' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.wetAccess' | t }}</mat-label>
+            <mat-select formControlName="wetWeatherAccess">
+              <mat-option [value]="Wet.Unknown">{{ 'common.unknown' | t }}</mat-option>
+              <mat-option [value]="Wet.AllWeather">{{ 'fields.wetAllWeather' | t }}</mat-option>
+              <mat-option [value]="Wet.NeedsDryingAfterRain">{{ 'fields.wetWaitDry' | t }}</mat-option>
+              <mat-option [value]="Wet.InaccessibleWhenWet">{{ 'fields.wetInaccessible' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.canExitInRain' | t }}</mat-label>
+            <mat-select formControlName="canExitDuringRain">
+              <mat-option [value]="null">{{ 'common.unknown' | t }}</mat-option>
+              <mat-option [value]="true">{{ 'common.yes' | t }}</mat-option>
+              <mat-option [value]="false">{{ 'common.no' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.accessNotes' | t }}</mat-label>
+            <input matInput formControlName="accessNotes" />
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 4. Irrigation & Plumbing Limiters -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fields.irrigationSection' | t }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="card-body">
+        <mat-checkbox formControlName="hasIrrigation">{{ 'fields.hasIrrigation' | t }}</mat-checkbox>
+
+        @if (form.controls.hasIrrigation.value) {
+          <div class="two-col">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'fields.irrigationMethod' | t }}</mat-label>
+              <mat-select formControlName="irrigationMethod">
+                <mat-option [value]="IrrMethod.Drip">{{ 'fields.irrDrip' | t }}</mat-option>
+                <mat-option [value]="IrrMethod.MicroSprinkler">{{ 'fields.irrSprinkler' | t }}</mat-option>
+                <mat-option [value]="IrrMethod.Hose">{{ 'fields.irrHose' | t }}</mat-option>
+                <mat-option [value]="IrrMethod.Other">{{ 'fields.irrOther' | t }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="checkbox-align">
+              <mat-checkbox formControlName="hasLimiters">{{ 'fields.hasLimiters' | t }}</mat-checkbox>
+            </div>
+          </div>
+
+          @if (form.controls.hasLimiters.value) {
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.limiterType' | t }}</mat-label>
+                <mat-select formControlName="limiterType">
+                  <mat-option [value]="LimType.PressureCompensating">{{ 'fields.limPressureComp' | t }}</mat-option>
+                  <mat-option [value]="LimType.StandardInline">{{ 'fields.limInline' | t }}</mat-option>
+                  <mat-option [value]="LimType.Adjustable">{{ 'fields.limAdjustable' | t }}</mat-option>
+                  <mat-option [value]="LimType.Other">{{ 'fields.limOther' | t }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.limiterFlowLph' | t }}</mat-label>
+                <input matInput type="text" inputmode="decimal" formControlName="limiterFlowLph" />
+                @if (form.controls.limiterFlowLph.invalid && form.controls.limiterFlowLph.touched) {
+                  <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'fields.limitersPerTree' | t }}</mat-label>
+                <input matInput type="number" formControlName="limitersPerTree" />
+              </mat-form-field>
+            </div>
+          }
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'fields.notes' | t }}</mat-label>
+          <textarea matInput rows="3" formControlName="notes"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="submit-bar">
+      <a mat-button routerLink="/fields">{{ 'common.cancel' | t }}</a>
+      <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+        {{ 'common.save' | t }}
+      </button>
+    </div>
+  </form>
+</div>

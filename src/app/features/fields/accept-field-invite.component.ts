@@ -8,7 +8,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
   selector: 'app-accept-field-invite',
   standalone: true,
   imports: [MatSnackBarModule],
-  template: `<div class="page-container"><p>...</p></div>`
+  templateUrl: './accept-field-invite.component.html'
 })
 export class AcceptFieldInviteComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

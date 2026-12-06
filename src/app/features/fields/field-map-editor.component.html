@@ -1,0 +1,39 @@
+<div class="map-shell">
+  <div class="map-toolbar">
+    <mat-button-toggle-group
+      [value]="baseLayer()"
+      (change)="switchBaseLayer($event.value)"
+      hideSingleSelectionIndicator="true">
+      <mat-button-toggle value="satellite">
+        <mat-icon>satellite_alt</mat-icon> {{ 'fields.mapSatellite' | t }}
+      </mat-button-toggle>
+      <mat-button-toggle value="street">
+        <mat-icon>map</mat-icon> {{ 'fields.mapStreet' | t }}
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+
+    @if (!readonly) {
+      <mat-button-toggle-group
+        [value]="drawMode()"
+        (change)="drawMode.set($event.value)"
+        hideSingleSelectionIndicator="true">
+        <mat-button-toggle value="pin">
+          <mat-icon>place</mat-icon> {{ 'fields.mapModePin' | t }}
+        </mat-button-toggle>
+        <mat-button-toggle value="polygon">
+          <mat-icon>pentagon</mat-icon> {{ 'fields.mapModePolygon' | t }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <button type="button" mat-stroked-button (click)="locateUser()">
+        <mat-icon>my_location</mat-icon> {{ 'fields.mapLocateMe' | t }}
+      </button>
+
+      <button type="button" mat-button color="warn" (click)="clearAll()">
+        <mat-icon>delete_sweep</mat-icon> {{ 'fields.mapClear' | t }}
+      </button>
+    }
+  </div>
+
+  <div #mapHost class="map-canvas"></div>
+</div>

@@ -20,74 +20,8 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     MatButtonModule,
     TranslatePipe
   ],
-  template: `
-    <div class="auth-wrapper">
-      <mat-card class="auth-card" appearance="outlined">
-        <mat-card-header>
-          <mat-card-title>{{ 'auth.registerTitle' | t }}</mat-card-title>
-          <mat-card-subtitle>{{ 'app.subtitle' | t }}</mat-card-subtitle>
-        </mat-card-header>
-
-        <mat-card-content>
-          @if (errorMessage()) {
-            <div class="error-banner">{{ errorMessage() }}</div>
-          }
-
-          <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'auth.displayName' | t }}</mat-label>
-              <input matInput type="text" formControlName="displayName" autocomplete="name" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'auth.email' | t }}</mat-label>
-              <input matInput type="email" formControlName="email" autocomplete="email" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'auth.password' | t }}</mat-label>
-              <input matInput type="password" formControlName="password" autocomplete="new-password" />
-            </mat-form-field>
-
-            <button mat-flat-button type="submit" [disabled]="form.invalid || loading()">
-              {{ 'auth.signUp' | t }}
-            </button>
-          </form>
-        </mat-card-content>
-
-        <mat-card-actions align="end">
-          <span>{{ 'auth.haveAccount' | t }}</span>
-          <a mat-button routerLink="/login">{{ 'auth.signIn' | t }}</a>
-        </mat-card-actions>
-      </mat-card>
-    </div>
-  `,
-  styles: [`
-    .auth-wrapper {
-      display: flex;
-      justify-content: center;
-      padding: 48px 16px;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      padding: 8px;
-    }
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .error-banner {
-      background: #fdecea;
-      color: #b71c1c;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-  `]
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.scss'
 })
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);

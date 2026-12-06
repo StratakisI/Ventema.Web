@@ -1,0 +1,187 @@
+<div class="stack">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>{{ 'season.salesFormTitle' | t }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="stack-form">
+        <div class="inline-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.saleSourceSeason' | t }}</mat-label>
+            <mat-select formControlName="saleSeasonId" (selectionChange)="refreshSelectedStock()">
+              @for (s of seasons; track s.id) {
+                <mat-option [value]="s.id">{{ s.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.saleDate' | t }}</mat-label>
+            <input matInput type="date" formControlName="saleDate" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.buyerType' | t }}</mat-label>
+            <mat-select formControlName="buyerType">
+              <mat-option [value]="Buyer.Wholesale">{{ 'season.buyerWholesale' | t }}</mat-option>
+              <mat-option [value]="Buyer.Cooperative">{{ 'season.buyerCoop' | t }}</mat-option>
+              <mat-option [value]="Buyer.RetailTin">{{ 'season.buyerRetailTin' | t }}</mat-option>
+              <mat-option [value]="Buyer.Private">{{ 'season.buyerPrivate' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.buyerName' | t }}</mat-label>
+            <input matInput formControlName="buyerName" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.saleScopeField' | t }}</mat-label>
+            <mat-select formControlName="fieldId" (selectionChange)="refreshSelectedStock()">
+              <mat-option [value]="null">— {{ 'season.allocSeason' | t }} —</mat-option>
+              @for (f of editableFields; track f.id) {
+                <mat-option [value]="f.id">{{ f.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="inline-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.saleUnitMode' | t }}</mat-label>
+            <mat-select formControlName="unitMode">
+              <mat-option value="kg">{{ 'season.unitKg' | t }}</mat-option>
+              <mat-option value="liters">{{ 'season.unitLiters' | t }}</mat-option>
+              <mat-option value="tins">{{ 'season.unitTins' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.saleQuantityInput' | t }}</mat-label>
+            <input matInput type="text" inputmode="decimal" formControlName="quantityInput" />
+            <mat-hint>= {{ resolvedKg() }} kg</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'season.pricePerKgNet' | t }}</mat-label>
+            <input matInput type="text" inputmode="decimal" formControlName="pricePerKgNet" />
+          </mat-form-field>
+
+          <div class="checkbox-center">
+            <mat-checkbox formControlName="includesVat">{{ 'season.includesVat' | t }}</mat-checkbox>
+          </div>
+
+          @if (form.controls.includesVat.value) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.vatRate' | t }}</mat-label>
+              <input matInput type="text" inputmode="decimal" formControlName="vatRate" />
+            </mat-form-field>
+          }
+        </div>
+
+        <div class="stock-row">
+          <span class="sub">
+            {{ 'season.availableUnsoldOil' | t }}:
+            <strong>{{ availableUnsoldKg() }} kg</strong>
+            ({{ availableUnsoldTins() }} {{ 'season.tinsUnit' | t }})
+          </span>
+          @if (exceedsUnsoldOil()) {
+            <span class="error-text">{{ 'season.exceedsUnsoldOil' | t }}</span>
+          }
+        </div>
+
+        <div class="right-align">
+          <button mat-flat-button type="submit" [disabled]="form.invalid || exceedsUnsoldOil()">
+            {{ 'season.addSaleBtn' | t }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (overview) {
+    <mat-chip-set>
+      <mat-chip>
+        {{ 'season.kpiSalesRevenue' | t }}: <strong>{{ overview.totalRevenueNet }} €</strong> ({{ overview.totalRevenueGross }} € gross)
+      </mat-chip>
+      <mat-chip>
+        {{ 'season.kpiRemainingOil' | t }}: <strong>{{ overview.yourRemainingUnsoldOilKg }} kg</strong> ({{ overview.yourRemainingUnsoldOilTins }} {{ 'season.tinsUnit' | t }})
+      </mat-chip>
+    </mat-chip-set>
+
+    @if (overview.obligations.length > 0 || overview.distributions.length > 0) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>{{ 'season.distributionsTitle' | t }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="stack-sm">
+          @for (ob of overview.obligations; track ob.fieldId + '-' + ob.distributionType) {
+            <div class="log-row">
+              <div>
+                <strong>{{ ob.fieldName }}</strong>
+                —
+                {{ (ob.distributionType === DistType.OilRent ? 'season.distTypeOilRent' : 'season.distTypeMisaka') | t }}
+                @if (ob.defaultRecipientName) { ({{ ob.defaultRecipientName }}) }
+                <div class="sub">
+                  {{ 'season.distOwed' | t }}: <strong>{{ ob.owedOilKg }} kg</strong> •
+                  {{ 'season.distDelivered' | t }}: <strong>{{ ob.deliveredOilKg }} kg</strong> •
+                  {{ 'season.distPending' | t }}: <strong>{{ ob.pendingOilKg }} kg</strong>
+                </div>
+              </div>
+              @if (ob.pendingOilKg > 0) {
+                <button mat-stroked-button color="primary" type="button" (click)="markGiven(ob)">
+                  <mat-icon>check_circle</mat-icon>
+                  {{ 'season.distMarkGiven' | t }} ({{ ob.pendingOilKg }} kg)
+                </button>
+              } @else {
+                <span class="settled-badge">{{ 'season.distSettled' | t }}</span>
+              }
+            </div>
+          }
+
+          @if (overview.distributions.length > 0) {
+            <h4>{{ 'season.distHistoryTitle' | t }}</h4>
+            @for (d of overview.distributions; track d.id) {
+              <div class="log-row">
+                <div>
+                  <strong>{{ d.deliveryDate }}</strong> — {{ d.fieldName }}
+                  ({{ (d.distributionType === DistType.OilRent ? 'season.distTypeOilRent' : 'season.distTypeMisaka') | t }})
+                  @if (d.recipientName) { • {{ d.recipientName }} }
+                  <div class="sub">
+                    <strong>{{ d.quantityOilKg }} kg</strong> ({{ d.quantityOilTins }} {{ 'season.tinsUnit' | t }})
+                  </div>
+                </div>
+                <button mat-icon-button color="warn" type="button" (click)="removeDistribution(d.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <h3>{{ 'season.salesHistoryTitle' | t }}</h3>
+    <div class="stack">
+      @for (s of overview.entries; track s.id) {
+        <div class="log-row">
+          <div>
+            <strong>{{ s.saleDate }}</strong>
+            @if (s.buyerName) { — <strong>{{ s.buyerName }}</strong> }
+            @if (s.fieldName) { ({{ s.fieldName }}) }
+            <div class="sub">
+              {{ s.quantityOilKg }} kg ({{ s.quantityOilTins }} {{ 'season.tinsUnit' | t }}) ×
+              {{ s.pricePerKgNet }} €/kg = <strong>{{ s.subtotalNet }} €</strong>
+              @if (s.includesVat && s.vatAmount > 0) {
+                + {{ s.vatAmount }} € ΦΠΑ ({{ s.vatRate }}%) = <strong>{{ s.totalGross }} €</strong>
+              }
+            </div>
+          </div>
+          <button mat-icon-button color="warn" type="button" (click)="remove(s.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -31,73 +31,8 @@ export interface FieldMapGeometryEvent {
   selector: 'app-field-map-editor',
   standalone: true,
   imports: [MatButtonModule, MatButtonToggleModule, MatIconModule, TranslatePipe],
-  template: `
-    <div class="map-shell">
-      <div class="map-toolbar">
-        <mat-button-toggle-group
-          [value]="baseLayer()"
-          (change)="switchBaseLayer($event.value)"
-          hideSingleSelectionIndicator="true">
-          <mat-button-toggle value="satellite">
-            <mat-icon>satellite_alt</mat-icon> {{ 'fields.mapSatellite' | t }}
-          </mat-button-toggle>
-          <mat-button-toggle value="street">
-            <mat-icon>map</mat-icon> {{ 'fields.mapStreet' | t }}
-          </mat-button-toggle>
-        </mat-button-toggle-group>
-
-        @if (!readonly) {
-          <mat-button-toggle-group
-            [value]="drawMode()"
-            (change)="drawMode.set($event.value)"
-            hideSingleSelectionIndicator="true">
-            <mat-button-toggle value="pin">
-              <mat-icon>place</mat-icon> {{ 'fields.mapModePin' | t }}
-            </mat-button-toggle>
-            <mat-button-toggle value="polygon">
-              <mat-icon>pentagon</mat-icon> {{ 'fields.mapModePolygon' | t }}
-            </mat-button-toggle>
-          </mat-button-toggle-group>
-
-          <button type="button" mat-stroked-button (click)="locateUser()">
-            <mat-icon>my_location</mat-icon> {{ 'fields.mapLocateMe' | t }}
-          </button>
-
-          <button type="button" mat-button color="warn" (click)="clearAll()">
-            <mat-icon>delete_sweep</mat-icon> {{ 'fields.mapClear' | t }}
-          </button>
-        }
-      </div>
-
-      <div #mapHost class="map-canvas"></div>
-    </div>
-  `,
-  styles: [`
-    .map-shell {
-      border: 1px solid #cfd8cc;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #eef2ec;
-    }
-    .map-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background: #f9fbf8;
-      border-bottom: 1px solid #dce4d9;
-    }
-    .map-canvas {
-      width: 100%;
-      height: 380px;
-    }
-    @media (max-width: 600px) {
-      .map-canvas {
-        height: 300px;
-      }
-    }
-  `]
+  templateUrl: './field-map-editor.component.html',
+  styleUrl: './field-map-editor.component.scss'
 })
 export class FieldMapEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('mapHost', { static: true }) mapHost!: ElementRef<HTMLElement>;

@@ -1,0 +1,24 @@
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 8px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.error-banner {
+  background: #fdecea;
+  color: #b71c1c;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
