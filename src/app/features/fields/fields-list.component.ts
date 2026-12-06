@@ -5,13 +5,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { FieldsService } from '../../core/services/fields.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   FieldAccessRole,
   FieldOwnershipType,
   FieldSummaryDto,
   WetWeatherAccess
 } from '../../core/models/field.models';
+import { DeleteFieldDialogComponent } from './delete-field-dialog.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
@@ -24,6 +28,8 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     MatButtonToggleModule,
     MatChipsModule,
     MatIconModule,
+    MatDialogModule,
+    MatSnackBarModule,
     TranslatePipe
   ],
   template: `
@@ -114,6 +120,11 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
             </mat-card-content>
 
             <mat-card-actions align="end">
+              @if (f.myRole === AccessRole.Owner) {
+                <button mat-icon-button color="warn" type="button" (click)="deleteField(f)" [attr.aria-label]="'common.delete' | t">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
               @if (f.myRole >= AccessRole.Editor) {
                 <a mat-button [routerLink]="['/fields', f.id, 'edit']">{{ 'common.edit' | t }}</a>
               }
@@ -168,6 +179,9 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 })
 export class FieldsListComponent implements OnInit {
   private readonly fieldsService = inject(FieldsService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly i18n = inject(I18nService);
 
   readonly AccessRole = FieldAccessRole;
   readonly Ownership = FieldOwnershipType;
@@ -199,6 +213,22 @@ export class FieldsListComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
+    });
+  }
+
+  deleteField(field: FieldSummaryDto): void {
+    const ref = this.dialog.open(DeleteFieldDialogComponent, {
+      data: { fieldName: field.name },
+      disableClose: true
+    });
+
+    ref.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.fieldsService.delete(field.id).subscribe(() => {
+          this.fields.update(prev => prev.filter(item => item.id !== field.id));
+          this.snackBar.open(this.i18n.translate('fields.deleteSuccess'), 'OK', { duration: 3000 });
+        });
+      }
     });
   }
 

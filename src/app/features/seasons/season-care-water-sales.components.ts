@@ -21,6 +21,7 @@ import {
   WaterSourceType
 } from '../../core/models/season.models';
 import { oilLitersToKg, STANDARD_TIN_WEIGHT_KG } from '../../shared/utils/olive-units';
+import { decimalValidator, parseLocalizedDecimal } from '../../shared/utils/decimal-input';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
@@ -121,17 +122,17 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                 <mat-form-field appearance="outline">
                   <mat-label>{{ 'season.laborDays' | t }}</mat-label>
-                  <input matInput type="number" step="0.5" formControlName="laborDays" />
+                  <input matInput type="text" inputmode="decimal" formControlName="laborDays" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label>{{ 'season.netCost' | t }}</mat-label>
-                  <input matInput type="number" step="1" formControlName="netCost" />
+                  <input matInput type="text" inputmode="decimal" formControlName="netCost" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label>{{ 'season.vatRate' | t }}</mat-label>
-                  <input matInput type="number" step="1" formControlName="vatRate" />
+                  <input matInput type="text" inputmode="decimal" formControlName="vatRate" />
                 </mat-form-field>
               </div>
 
@@ -225,11 +226,11 @@ export class SeasonCarePanelComponent implements OnChanges {
     tillageSubType: [TillageSubType.Kaliergitis],
     productName: [''],
     targetPestOrPurpose: [''],
-    quantityApplied: [null as number | null],
+    quantityApplied: [null as string | number | null, [decimalValidator({ min: 0.01, max: 1000000 })]],
     quantityUnit: ['kg'],
-    laborDays: [null as number | null],
-    netCost: [0, [Validators.required, Validators.min(0)]],
-    vatRate: [6, [Validators.required, Validators.min(0), Validators.max(100)]]
+    laborDays: [null as string | number | null, [decimalValidator({ min: 0.01, max: 1000 })]],
+    netCost: ['0' as string | number, [decimalValidator({ required: true, min: 0, max: 1000000 })]],
+    vatRate: ['6' as string | number, [decimalValidator({ required: true, min: 0, max: 100 })]]
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -249,11 +250,11 @@ export class SeasonCarePanelComponent implements OnChanges {
         tillageSubType: raw.tillageSubType ?? TillageSubType.None,
         productName: raw.productName || null,
         targetPestOrPurpose: raw.targetPestOrPurpose || null,
-        quantityApplied: raw.quantityApplied,
+        quantityApplied: parseLocalizedDecimal(raw.quantityApplied),
         quantityUnit: raw.quantityUnit || null,
-        laborDays: raw.laborDays,
-        netCost: Number(raw.netCost ?? 0),
-        vatRate: Number(raw.vatRate ?? 0),
+        laborDays: parseLocalizedDecimal(raw.laborDays),
+        netCost: parseLocalizedDecimal(raw.netCost) ?? 0,
+        vatRate: parseLocalizedDecimal(raw.vatRate) ?? 0,
         notes: null
       })
       .subscribe(() => this.changed.emit());
@@ -336,22 +337,22 @@ export class SeasonCarePanelComponent implements OnChanges {
                 @if (form.controls.sourceType.value === Source.Irrigation) {
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'season.durationHours' | t }}</mat-label>
-                    <input matInput type="number" step="0.5" formControlName="durationHours" />
+                    <input matInput type="text" inputmode="decimal" formControlName="durationHours" />
                   </mat-form-field>
 
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'season.waterVolumeM3' | t }}</mat-label>
-                    <input matInput type="number" step="0.5" formControlName="waterVolumeCubicMeters" />
+                    <input matInput type="text" inputmode="decimal" formControlName="waterVolumeCubicMeters" />
                   </mat-form-field>
 
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'season.waterCost' | t }}</mat-label>
-                    <input matInput type="number" step="1" formControlName="cost" />
+                    <input matInput type="text" inputmode="decimal" formControlName="cost" />
                   </mat-form-field>
                 } @else {
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'season.rainfallMm' | t }}</mat-label>
-                    <input matInput type="number" step="1" formControlName="rainfallMm" />
+                    <input matInput type="text" inputmode="decimal" formControlName="rainfallMm" />
                   </mat-form-field>
                 }
 
@@ -447,10 +448,10 @@ export class SeasonWaterPanelComponent implements OnChanges {
     date: [this.todayIso, [Validators.required]],
     fieldId: ['', [Validators.required]],
     sourceType: [WaterSourceType.Irrigation, [Validators.required]],
-    durationHours: [4 as number | null],
-    waterVolumeCubicMeters: [null as number | null],
-    rainfallMm: [null as number | null],
-    cost: [null as number | null],
+    durationHours: ['4' as string | number | null, [decimalValidator({ min: 0.01, max: 720 })]],
+    waterVolumeCubicMeters: [null as string | number | null, [decimalValidator({ min: 0.01, max: 1000000 })]],
+    rainfallMm: [null as string | number | null, [decimalValidator({ min: 0.01, max: 2000 })]],
+    cost: [null as string | number | null, [decimalValidator({ min: 0, max: 100000 })]],
     notes: ['']
   });
 
@@ -468,10 +469,10 @@ export class SeasonWaterPanelComponent implements OnChanges {
         fieldId: raw.fieldId!,
         sourceType: raw.sourceType ?? WaterSourceType.Irrigation,
         date: raw.date!,
-        durationHours: raw.durationHours,
-        waterVolumeCubicMeters: raw.waterVolumeCubicMeters,
-        rainfallMm: raw.rainfallMm,
-        cost: raw.cost,
+        durationHours: parseLocalizedDecimal(raw.durationHours),
+        waterVolumeCubicMeters: parseLocalizedDecimal(raw.waterVolumeCubicMeters),
+        rainfallMm: parseLocalizedDecimal(raw.rainfallMm),
+        cost: parseLocalizedDecimal(raw.cost),
         notes: raw.notes || null
       })
       .subscribe(() => this.changed.emit());
@@ -549,13 +550,13 @@ export class SeasonWaterPanelComponent implements OnChanges {
 
               <mat-form-field appearance="outline">
                 <mat-label>{{ 'season.saleQuantityInput' | t }}</mat-label>
-                <input matInput type="number" step="0.5" formControlName="quantityInput" />
+                <input matInput type="text" inputmode="decimal" formControlName="quantityInput" />
                 <mat-hint>= {{ resolvedKg() }} kg</mat-hint>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>{{ 'season.pricePerKgNet' | t }}</mat-label>
-                <input matInput type="number" step="0.1" formControlName="pricePerKgNet" />
+                <input matInput type="text" inputmode="decimal" formControlName="pricePerKgNet" />
               </mat-form-field>
 
               <div class="checkbox-center">
@@ -565,7 +566,7 @@ export class SeasonWaterPanelComponent implements OnChanges {
               @if (form.controls.includesVat.value) {
                 <mat-form-field appearance="outline">
                   <mat-label>{{ 'season.vatRate' | t }}</mat-label>
-                  <input matInput type="number" step="0.5" formControlName="vatRate" />
+                  <input matInput type="text" inputmode="decimal" formControlName="vatRate" />
                 </mat-form-field>
               }
             </div>
@@ -657,14 +658,14 @@ export class SeasonSalesPanelComponent {
     buyerName: [''],
     fieldId: [null as string | null],
     unitMode: ['kg' as 'kg' | 'liters' | 'tins', [Validators.required]],
-    quantityInput: [100, [Validators.required, Validators.min(0.5)]],
-    pricePerKgNet: [7.5, [Validators.required, Validators.min(0)]],
+    quantityInput: ['100' as string | number, [decimalValidator({ required: true, min: 0.5, max: 5000000 })]],
+    pricePerKgNet: ['7.5' as string | number, [decimalValidator({ required: true, min: 0, max: 500, maxDecimals: 3 })]],
     includesVat: [(this.auth.currentUser()?.suggestedVatRate ?? 0) > 0],
-    vatRate: [this.auth.currentUser()?.suggestedVatRate ?? 13]
+    vatRate: [this.auth.currentUser()?.suggestedVatRate ?? 13 as string | number, [decimalValidator({ min: 0, max: 100 })]]
   });
 
   resolvedKg(): number {
-    const val = Number(this.form.controls.quantityInput.value ?? 0);
+    const val = parseLocalizedDecimal(this.form.controls.quantityInput.value) ?? 0;
     const mode = this.form.controls.unitMode.value;
     if (mode === 'liters') return oilLitersToKg(val);
     if (mode === 'tins') return Math.round(val * STANDARD_TIN_WEIGHT_KG * 100) / 100;
@@ -678,12 +679,12 @@ export class SeasonSalesPanelComponent {
       .createSale(this.seasonId, {
         saleDate: raw.saleDate!,
         quantityOilKg: this.resolvedKg(),
-        pricePerKgNet: Number(raw.pricePerKgNet ?? 0),
+        pricePerKgNet: parseLocalizedDecimal(raw.pricePerKgNet) ?? 0,
         buyerType: raw.buyerType ?? OilBuyerType.Wholesale,
         buyerName: raw.buyerName || null,
         fieldId: raw.fieldId,
         includesVat: !!raw.includesVat,
-        vatRate: raw.includesVat ? Number(raw.vatRate ?? 0) : 0,
+        vatRate: raw.includesVat ? (parseLocalizedDecimal(raw.vatRate) ?? 0) : 0,
         notes: null
       })
       .subscribe(() => this.changed.emit());

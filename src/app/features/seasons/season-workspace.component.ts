@@ -38,6 +38,7 @@ import {
   SeasonWaterPanelComponent
 } from './season-care-water-sales.components';
 import { oilKgToLiters, oilKgToTins } from '../../shared/utils/olive-units';
+import { decimalValidator, parseLocalizedDecimal } from '../../shared/utils/decimal-input';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
@@ -296,17 +297,17 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.containerCount' | t }}</mat-label>
-                          <input matInput type="number" step="0.5" formControlName="containerCount" (input)="recomputeHarvestKg()" />
+                          <input matInput type="text" inputmode="decimal" formControlName="containerCount" (input)="recomputeHarvestKg()" />
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.unitWeightKg' | t }}</mat-label>
-                          <input matInput type="number" step="0.5" formControlName="unitWeightKg" (input)="recomputeHarvestKg()" />
+                          <input matInput type="text" inputmode="decimal" formControlName="unitWeightKg" (input)="recomputeHarvestKg()" />
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.estimatedTotalKg' | t }}</mat-label>
-                          <input matInput type="number" step="1" formControlName="estimatedTotalKg" />
+                          <input matInput type="text" inputmode="decimal" formControlName="estimatedTotalKg" />
                         </mat-form-field>
                       </div>
 
@@ -318,7 +319,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.unpaidFamilyDays' | t }}</mat-label>
-                          <input matInput type="number" step="0.5" formControlName="unpaidFamilyWorkerDays" />
+                          <input matInput type="text" inputmode="decimal" formControlName="unpaidFamilyWorkerDays" />
                         </mat-form-field>
 
                         <div class="checkbox-center">
@@ -330,12 +331,12 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                         <div class="inline-grid">
                           <mat-form-field appearance="outline">
                             <mat-label>{{ 'season.paidWorkerDays' | t }}</mat-label>
-                            <input matInput type="number" step="0.5" formControlName="paidWorkerDays" />
+                            <input matInput type="text" inputmode="decimal" formControlName="paidWorkerDays" />
                           </mat-form-field>
 
                           <mat-form-field appearance="outline">
                             <mat-label>{{ 'season.laborTotalCost' | t }}</mat-label>
-                            <input matInput type="number" step="1" formControlName="laborTotalCost" />
+                            <input matInput type="text" inputmode="decimal" formControlName="laborTotalCost" />
                           </mat-form-field>
                         </div>
                       }
@@ -417,12 +418,12 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'season.olivesWeightKg' | t }}</mat-label>
-                        <input matInput type="number" step="1" formControlName="olivesWeightKg" />
+                        <input matInput type="text" inputmode="decimal" formControlName="olivesWeightKg" />
                       </mat-form-field>
 
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'season.oilProducedKg' | t }}</mat-label>
-                        <input matInput type="number" step="0.5" formControlName="oilProducedKg" (input)="recomputeMillRetainedOil()" />
+                        <input matInput type="text" inputmode="decimal" formControlName="oilProducedKg" (input)="recomputeMillRetainedOil()" />
                         <mat-hint>{{ liveOilPreview() }}</mat-hint>
                       </mat-form-field>
                     </div>
@@ -440,15 +441,15 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                       @if (millForm.controls.paymentMethod.value !== PayMethod.Cash) {
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.retainedPercent' | t }}</mat-label>
-                          <input matInput type="number" step="0.5" formControlName="millRetainedPercent" (input)="recomputeMillRetainedOil()" />
+                          <input matInput type="text" inputmode="decimal" formControlName="millRetainedPercent" (input)="recomputeMillRetainedOil()" />
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.retainedOilKg' | t }}</mat-label>
                           <input
                             matInput
-                            type="number"
-                            step="0.5"
+                            type="text"
+                            inputmode="decimal"
                             formControlName="millRetainedOilKg"
                             [readonly]="isMillRetainedOilLocked()" />
                         </mat-form-field>
@@ -457,12 +458,12 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                       @if (millForm.controls.paymentMethod.value !== PayMethod.OilRetention) {
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.cashFeeNet' | t }}</mat-label>
-                          <input matInput type="number" step="1" formControlName="millCashFeeNet" />
+                          <input matInput type="text" inputmode="decimal" formControlName="millCashFeeNet" />
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'season.cashFeeVat' | t }}</mat-label>
-                          <input matInput type="number" step="0.5" formControlName="millCashVatAmount" />
+                          <input matInput type="text" inputmode="decimal" formControlName="millCashVatAmount" />
                         </mat-form-field>
                       }
                     </div>
@@ -479,7 +480,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'season.acidityPercent' | t }}</mat-label>
-                        <input matInput type="number" step="0.05" formControlName="acidityPercent" />
+                        <input matInput type="text" inputmode="decimal" formControlName="acidityPercent" />
                       </mat-form-field>
 
                       <mat-form-field appearance="outline">
@@ -764,28 +765,28 @@ export class SeasonWorkspaceComponent implements OnInit {
     fieldId: ['', [Validators.required]],
     crewName: [''],
     containerType: [HarvestContainerType.Sack, [Validators.required]],
-    containerCount: [10, [Validators.required, Validators.min(0.1)]],
-    unitWeightKg: [45 as number | null],
-    estimatedTotalKg: [450 as number | null],
+    containerCount: ['10' as string | number, [decimalValidator({ required: true, min: 0.1, max: 100000 })]],
+    unitWeightKg: [45 as string | number | null, [decimalValidator({ min: 0.1, max: 50000 })]],
+    estimatedTotalKg: [450 as string | number | null, [decimalValidator({ min: 0.1, max: 5000000 })]],
     workersCount: [null as number | null],
     hasPaidWorkers: [false],
-    paidWorkerDays: [null as number | null],
-    laborTotalCost: [null as number | null],
-    unpaidFamilyWorkerDays: [null as number | null]
+    paidWorkerDays: [null as string | number | null, [decimalValidator({ min: 0, max: 2000 })]],
+    laborTotalCost: [null as string | number | null, [decimalValidator({ min: 0, max: 1000000 })]],
+    unpaidFamilyWorkerDays: [null as string | number | null, [decimalValidator({ min: 0, max: 2000 })]]
   });
 
   readonly millForm = this.fb.group({
     millDate: [this.todayIso, [Validators.required]],
     millName: [''],
-    olivesWeightKg: [1000, [Validators.required, Validators.min(1)]],
-    oilProducedKg: [200, [Validators.required, Validators.min(0.5)]],
+    olivesWeightKg: ['1000' as string | number, [decimalValidator({ required: true, min: 1, max: 5000000 })]],
+    oilProducedKg: ['200' as string | number, [decimalValidator({ required: true, min: 0.5, max: 5000000 })]],
     paymentMethod: [MillPaymentMethod.OilRetention, [Validators.required]],
-    millRetainedPercent: [10 as number | null],
-    millRetainedOilKg: [20],
-    millCashFeeNet: [0],
-    millCashVatAmount: [0],
+    millRetainedPercent: ['10' as string | number | null, [decimalValidator({ min: 0, max: 100 })]],
+    millRetainedOilKg: ['20' as string | number, [decimalValidator({ min: 0, max: 5000000 })]],
+    millCashFeeNet: ['0' as string | number, [decimalValidator({ min: 0, max: 1000000 })]],
+    millCashVatAmount: ['0' as string | number, [decimalValidator({ min: 0, max: 1000000 })]],
     qualityGrade: [OilQualityGrade.ExtraVirgin, [Validators.required]],
-    acidityPercent: [0.35 as number | null],
+    acidityPercent: ['0.35' as string | number | null, [decimalValidator({ min: 0, max: 20 })]],
     extractionTempClass: [ExtractionTemperatureClass.ColdExtraction, [Validators.required]],
     extractionTempCelsius: [null as number | null],
     allocationMode: [MillAllocationMode.SingleField, [Validators.required]],
@@ -913,8 +914,8 @@ export class SeasonWorkspaceComponent implements OnInit {
   }
 
   recomputeHarvestKg(): void {
-    const count = Number(this.harvestForm.controls.containerCount.value ?? 0);
-    const unitKg = this.harvestForm.controls.unitWeightKg.value;
+    const count = parseLocalizedDecimal(this.harvestForm.controls.containerCount.value) ?? 0;
+    const unitKg = parseLocalizedDecimal(this.harvestForm.controls.unitWeightKg.value);
     if (count > 0 && unitKg && unitKg > 0) {
       this.harvestForm.controls.estimatedTotalKg.setValue(Math.round(count * unitKg * 100) / 100);
     }
@@ -931,15 +932,15 @@ export class SeasonWorkspaceComponent implements OnInit {
         harvestDate: raw.harvestDate!,
         crewName: raw.crewName || null,
         containerType: raw.containerType ?? HarvestContainerType.Sack,
-        containerCount: Number(raw.containerCount),
-        unitWeightKg: raw.unitWeightKg,
-        estimatedTotalKg: raw.estimatedTotalKg,
+        containerCount: parseLocalizedDecimal(raw.containerCount) ?? 0,
+        unitWeightKg: parseLocalizedDecimal(raw.unitWeightKg),
+        estimatedTotalKg: parseLocalizedDecimal(raw.estimatedTotalKg),
         daysCount: 1,
         workersCount: raw.workersCount,
         hasPaidWorkers: !!raw.hasPaidWorkers,
-        paidWorkerDays: raw.paidWorkerDays,
-        laborTotalCost: raw.laborTotalCost,
-        unpaidFamilyWorkerDays: raw.unpaidFamilyWorkerDays,
+        paidWorkerDays: parseLocalizedDecimal(raw.paidWorkerDays),
+        laborTotalCost: parseLocalizedDecimal(raw.laborTotalCost),
+        unpaidFamilyWorkerDays: parseLocalizedDecimal(raw.unpaidFamilyWorkerDays),
         notes: null
       })
       .subscribe(() => this.reloadSeasonData(seasonId));
@@ -952,8 +953,8 @@ export class SeasonWorkspaceComponent implements OnInit {
   }
 
   liveOilPreview(): string {
-    const olives = Number(this.millForm.controls.olivesWeightKg.value ?? 0);
-    const oil = Number(this.millForm.controls.oilProducedKg.value ?? 0);
+    const olives = parseLocalizedDecimal(this.millForm.controls.olivesWeightKg.value) ?? 0;
+    const oil = parseLocalizedDecimal(this.millForm.controls.oilProducedKg.value) ?? 0;
     if (oil <= 0) return '';
     const yieldPct = olives > 0 ? Math.round((oil / olives) * 10000) / 100 : 0;
     return `${oilKgToLiters(oil)} L • ${oilKgToTins(oil)} tins • ${yieldPct}%`;
@@ -961,7 +962,7 @@ export class SeasonWorkspaceComponent implements OnInit {
 
   isMillRetainedOilLocked(): boolean {
     const method = this.millForm.controls.paymentMethod.value;
-    const pct = this.millForm.controls.millRetainedPercent.value;
+    const pct = parseLocalizedDecimal(this.millForm.controls.millRetainedPercent.value);
     return method === MillPaymentMethod.OilRetention || (method === MillPaymentMethod.Mixed && pct !== null && pct > 0);
   }
 
@@ -974,8 +975,8 @@ export class SeasonWorkspaceComponent implements OnInit {
   }
 
   recomputeMillRetainedOil(): void {
-    const oil = Number(this.millForm.controls.oilProducedKg.value ?? 0);
-    const pct = this.millForm.controls.millRetainedPercent.value;
+    const oil = parseLocalizedDecimal(this.millForm.controls.oilProducedKg.value) ?? 0;
+    const pct = parseLocalizedDecimal(this.millForm.controls.millRetainedPercent.value);
     if (pct !== null && pct >= 0 && oil > 0) {
       const retained = Math.round(oil * (pct / 100) * 100) / 100;
       this.millForm.controls.millRetainedOilKg.setValue(retained);
@@ -999,15 +1000,15 @@ export class SeasonWorkspaceComponent implements OnInit {
       .createMillBatch(seasonId, {
         millDate: raw.millDate!,
         millName: raw.millName || null,
-        olivesWeightKg: Number(raw.olivesWeightKg),
-        oilProducedKg: Number(raw.oilProducedKg),
+        olivesWeightKg: parseLocalizedDecimal(raw.olivesWeightKg) ?? 0,
+        oilProducedKg: parseLocalizedDecimal(raw.oilProducedKg) ?? 0,
         paymentMethod: raw.paymentMethod ?? MillPaymentMethod.OilRetention,
-        millRetainedPercent: raw.millRetainedPercent,
-        millRetainedOilKg: Number(raw.millRetainedOilKg ?? 0),
-        millCashFeeNet: Number(raw.millCashFeeNet ?? 0),
-        millCashVatAmount: Number(raw.millCashVatAmount ?? 0),
+        millRetainedPercent: parseLocalizedDecimal(raw.millRetainedPercent),
+        millRetainedOilKg: parseLocalizedDecimal(raw.millRetainedOilKg) ?? 0,
+        millCashFeeNet: parseLocalizedDecimal(raw.millCashFeeNet) ?? 0,
+        millCashVatAmount: parseLocalizedDecimal(raw.millCashVatAmount) ?? 0,
         qualityGrade: raw.qualityGrade ?? OilQualityGrade.ExtraVirgin,
-        acidityPercent: raw.acidityPercent,
+        acidityPercent: parseLocalizedDecimal(raw.acidityPercent),
         extractionTempClass: raw.extractionTempClass ?? ExtractionTemperatureClass.ColdExtraction,
         extractionTempCelsius: raw.extractionTempCelsius,
         allocationMode: raw.allocationMode ?? MillAllocationMode.SingleField,
