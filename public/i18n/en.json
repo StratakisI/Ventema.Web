@@ -22,7 +22,8 @@
     "yes": "Yes",
     "no": "No",
     "unknown": "Not specified",
-    "optional": "Optional"
+    "optional": "Optional",
+    "invalidDecimal": "Invalid number (e.g. 12.50 or 1,000.50)"
   },
   "auth": {
     "loginTitle": "Sign in to Ventema",
@@ -178,7 +179,15 @@
     "filterAll": "All",
     "filterOwned": "Owned",
     "filterRented": "Rented",
-    "filterMisaka": "Misaka"
+    "filterMisaka": "Misaka",
+    "deleteTitle": "Permanently Delete Field",
+    "deleteWarning": "Warning: This will permanently delete this field and ALL of its related data (tree groups, stakeholders, harvest plans, harvest logs, mill allocations, care logs, water logs, and sales). This cannot be undone or recovered.",
+    "deleteTypePrompt": "To confirm, type the exact field name below:",
+    "deleteStep1Btn": "Delete",
+    "deleteFinalTitle": "Final Confirmation",
+    "deleteFinalMessage": "Are you absolutely sure? Deleting this field and all of its associated records is permanent and irreversible.",
+    "deleteConfirmBtn": "Permanently Delete Field",
+    "deleteSuccess": "Field and all related data deleted."
   },
   "season": {
     "title": "Harvest Season, Planner & Olive Mill",

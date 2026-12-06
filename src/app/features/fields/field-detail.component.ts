@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FieldsService } from '../../core/services/fields.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
@@ -19,6 +20,7 @@ import {
   StakeholderRelationship
 } from '../../core/models/field.models';
 import { FieldMapEditorComponent } from './field-map-editor.component';
+import { DeleteFieldDialogComponent } from './delete-field-dialog.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
@@ -35,6 +37,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     MatInputModule,
     MatSelectModule,
     MatSnackBarModule,
+    MatDialogModule,
     FieldMapEditorComponent,
     TranslatePipe
   ],
@@ -56,7 +59,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
               </a>
             }
             @if (f.myRole === AccessRole.Owner) {
-              <button mat-button color="warn" (click)="deleteField(f.id)">
+              <button mat-stroked-button color="warn" (click)="deleteField(f)">
                 <mat-icon>delete</mat-icon> {{ 'common.delete' | t }}
               </button>
             }
@@ -365,6 +368,7 @@ export class FieldDetailComponent implements OnInit {
   private readonly fieldsService = inject(FieldsService);
   private readonly i18n = inject(I18nService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
 
   readonly AccessRole = FieldAccessRole;
   readonly Relationship = StakeholderRelationship;
@@ -443,9 +447,19 @@ export class FieldDetailComponent implements OnInit {
     this.snackBar.open(this.i18n.translate('fields.inviteCopied'), 'OK', { duration: 3000 });
   }
 
-  deleteField(fieldId: string): void {
-    this.fieldsService.delete(fieldId).subscribe(() => {
-      void this.router.navigate(['/fields']);
+  deleteField(field: FieldDetailDto): void {
+    const ref = this.dialog.open(DeleteFieldDialogComponent, {
+      data: { fieldName: field.name },
+      disableClose: true
+    });
+
+    ref.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.fieldsService.delete(field.id).subscribe(() => {
+          this.snackBar.open(this.i18n.translate('fields.deleteSuccess'), 'OK', { duration: 3000 });
+          void this.router.navigate(['/fields']);
+        });
+      }
     });
   }
 

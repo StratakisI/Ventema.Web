@@ -28,6 +28,7 @@ import {
   FieldMapGeometryEvent
 } from './field-map-editor.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { decimalValidator, parseLocalizedDecimal } from '../../shared/utils/decimal-input';
 
 @Component({
   selector: 'app-field-form',
@@ -73,12 +74,15 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                 <mat-label>{{ 'fields.areaStremmata' | t }}</mat-label>
                 <input
                   matInput
-                  type="number"
-                  step="0.01"
+                  type="text"
+                  inputmode="decimal"
                   formControlName="areaStremmata"
                   (input)="onManualAreaInput()" />
                 @if (form.controls.isAreaFromPolygon.value) {
                   <mat-hint>{{ 'fields.autoCalculatedArea' | t }}</mat-hint>
+                }
+                @if (form.controls.areaStremmata.invalid && form.controls.areaStremmata.touched) {
+                  <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
                 }
               </mat-form-field>
 
@@ -105,9 +109,9 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
               @if (form.controls.ownershipType.value === Ownership.RentedOilPerTree) {
                 <mat-form-field appearance="outline">
                   <mat-label>{{ 'fields.rentOilKgPerTree' | t }}</mat-label>
-                  <input matInput type="number" step="1" min="1" formControlName="rentOilKgPerTree" />
+                  <input matInput type="text" inputmode="decimal" formControlName="rentOilKgPerTree" />
                   @if (form.controls.rentOilKgPerTree.invalid && form.controls.rentOilKgPerTree.touched) {
-                    <mat-error>{{ 'fields.rentWholeNumberError' | t }}</mat-error>
+                    <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
                   }
                 </mat-form-field>
               }
@@ -323,7 +327,10 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'fields.limiterFlowLph' | t }}</mat-label>
-                    <input matInput type="number" step="0.5" formControlName="limiterFlowLph" />
+                    <input matInput type="text" inputmode="decimal" formControlName="limiterFlowLph" />
+                    @if (form.controls.limiterFlowLph.invalid && form.controls.limiterFlowLph.touched) {
+                      <mat-error>{{ 'common.invalidDecimal' | t }}</mat-error>
+                    }
                   </mat-form-field>
 
                   <mat-form-field appearance="outline">
@@ -443,9 +450,9 @@ export class FieldFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(200)]],
     ownershipType: [FieldOwnershipType.Owned, [Validators.required]],
     annualRentCash: [null as number | null],
-    rentOilKgPerTree: [null as number | null],
+    rentOilKgPerTree: [null as string | number | null],
     landlordName: [''],
-    areaStremmata: [null as number | null, [Validators.min(0.001), Validators.max(50000)]],
+    areaStremmata: [null as string | number | null, [decimalValidator({ min: 0.001, max: 50000, maxDecimals: 3 })]],
     isAreaFromPolygon: [false],
     pinLatitude: [null as number | null],
     pinLongitude: [null as number | null],
@@ -465,7 +472,7 @@ export class FieldFormComponent implements OnInit {
     irrigationMethod: [IrrigationMethod.Drip],
     hasLimiters: [false],
     limiterType: [LimiterType.PressureCompensating],
-    limiterFlowLph: [null as number | null],
+    limiterFlowLph: [null as string | number | null, [decimalValidator({ min: 0.01, max: 1000, maxDecimals: 2 })]],
     limitersPerTree: [null as number | null],
     notes: [''],
     treeGroups: this.fb.array<FormGroup>([])
@@ -527,13 +534,11 @@ export class FieldFormComponent implements OnInit {
     const type = this.form.controls.ownershipType.value;
     const cashCtrl = this.form.controls.annualRentCash;
     const oilCtrl = this.form.controls.rentOilKgPerTree;
-    const intValidators = [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)];
-
     if (type === FieldOwnershipType.RentedCash) {
-      cashCtrl.setValidators([...intValidators, Validators.max(1000000)]);
+      cashCtrl.setValidators([Validators.required, Validators.min(1), Validators.max(1000000), Validators.pattern(/^\d+$/)]);
       oilCtrl.clearValidators();
     } else if (type === FieldOwnershipType.RentedOilPerTree) {
-      oilCtrl.setValidators([...intValidators, Validators.max(100)]);
+      oilCtrl.setValidators([decimalValidator({ required: true, min: 0.01, max: 100, maxDecimals: 3 })]);
       cashCtrl.clearValidators();
     } else {
       cashCtrl.clearValidators();
@@ -592,7 +597,7 @@ export class FieldFormComponent implements OnInit {
     const raw = this.form.getRawValue();
     const payload: UpsertFieldPayload = {
       name: raw.name ?? '',
-      areaStremmata: raw.areaStremmata,
+      areaStremmata: parseLocalizedDecimal(raw.areaStremmata),
       isAreaFromPolygon: !!raw.isAreaFromPolygon,
       pinLatitude: raw.pinLatitude,
       pinLongitude: raw.pinLongitude,
@@ -612,12 +617,12 @@ export class FieldFormComponent implements OnInit {
       irrigationMethod: raw.irrigationMethod ?? IrrigationMethod.None,
       hasLimiters: !!raw.hasLimiters,
       limiterType: raw.limiterType ?? LimiterType.None,
-      limiterFlowLph: raw.limiterFlowLph,
+      limiterFlowLph: parseLocalizedDecimal(raw.limiterFlowLph),
       limitersPerTree: raw.limitersPerTree,
       notes: raw.notes || null,
       ownershipType: raw.ownershipType ?? FieldOwnershipType.Owned,
       annualRentCash: raw.annualRentCash,
-      rentOilKgPerTree: raw.rentOilKgPerTree,
+      rentOilKgPerTree: parseLocalizedDecimal(raw.rentOilKgPerTree),
       landlordName: raw.landlordName || null,
       treeGroups: this.treeGroups.controls.map(ctrl => ({
         label: ctrl.value.label,
