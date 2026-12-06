@@ -8,7 +8,11 @@ import {
   HarvestLogDto,
   HarvestSeasonDto,
   MillBatchDto,
+  OilDistributionDto,
+  CreateOilDistributionPayload,
   OilSaleDto,
+  SeasonMillDto,
+  UpsertSeasonMillPayload,
   SeasonCareOverviewDto,
   SeasonFieldPlanDto,
   SeasonHarvestOverviewDto,
@@ -92,6 +96,18 @@ export class SeasonsService {
     return this.http.delete<void>(`${this.baseUrl}/${seasonId}/mill-batches/${batchId}`);
   }
 
+  getMills(seasonId: string): Observable<SeasonMillDto[]> {
+    return this.http.get<SeasonMillDto[]>(`${this.baseUrl}/${seasonId}/mills`);
+  }
+
+  createMill(seasonId: string, payload: UpsertSeasonMillPayload): Observable<SeasonMillDto> {
+    return this.http.post<SeasonMillDto>(`${this.baseUrl}/${seasonId}/mills`, payload);
+  }
+
+  deleteMill(seasonId: string, millId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${seasonId}/mills/${millId}`);
+  }
+
   getCareLogs(seasonId: string, fieldId?: string): Observable<SeasonCareOverviewDto> {
     let params = new HttpParams();
     if (fieldId) params = params.set('fieldId', fieldId);
@@ -132,5 +148,13 @@ export class SeasonsService {
 
   deleteSale(seasonId: string, saleId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${seasonId}/sales/${saleId}`);
+  }
+
+  createDistribution(seasonId: string, payload: CreateOilDistributionPayload): Observable<OilDistributionDto> {
+    return this.http.post<OilDistributionDto>(`${this.baseUrl}/${seasonId}/distributions`, payload);
+  }
+
+  deleteDistribution(seasonId: string, distributionId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${seasonId}/distributions/${distributionId}`);
   }
 }

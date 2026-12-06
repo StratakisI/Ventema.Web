@@ -28,6 +28,7 @@ import {
   SeasonCareOverviewDto,
   SeasonFieldPlanDto,
   SeasonHarvestOverviewDto,
+  SeasonMillDto,
   SeasonMillOverviewDto,
   SeasonSalesOverviewDto,
   SeasonWaterOverviewDto
@@ -399,6 +400,79 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
           <!-- TAB 3: OLIVE MILL BATCHES (ΕΛΑΙΟΤΡΙΒΕΙΟ) -->
           <mat-tab [label]="'season.tabMill' | t">
             <div class="tab-body stack">
+              <!-- Saved Season Mills (Tariffs) -->
+              <mat-card appearance="outlined">
+                <mat-card-header>
+                  <mat-card-title>{{ 'season.savedMillsTitle' | t }}</mat-card-title>
+                  <mat-card-subtitle>{{ 'season.savedMillsSubtitle' | t }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content class="stack-form">
+                  <form [formGroup]="savedMillForm" (ngSubmit)="createSavedMill()" class="inline-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'season.millName' | t }}</mat-label>
+                      <input matInput formControlName="name" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'season.millLocation' | t }}</mat-label>
+                      <input matInput formControlName="location" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'season.paymentMethod' | t }}</mat-label>
+                      <mat-select formControlName="defaultPaymentMethod">
+                        <mat-option [value]="PayMethod.OilRetention">{{ 'season.payOil' | t }}</mat-option>
+                        <mat-option [value]="PayMethod.Cash">{{ 'season.payCash' | t }}</mat-option>
+                        <mat-option [value]="PayMethod.Mixed">{{ 'season.payMixed' | t }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+
+                    @if (savedMillForm.controls.defaultPaymentMethod.value !== PayMethod.Cash) {
+                      <mat-form-field appearance="outline">
+                        <mat-label>{{ 'season.retainedPercent' | t }}</mat-label>
+                        <input matInput type="text" inputmode="decimal" formControlName="defaultRetainedPercent" />
+                      </mat-form-field>
+                    }
+
+                    @if (savedMillForm.controls.defaultPaymentMethod.value !== PayMethod.OilRetention) {
+                      <mat-form-field appearance="outline">
+                        <mat-label>{{ 'season.cashRatePerKgOlives' | t }}</mat-label>
+                        <input matInput type="text" inputmode="decimal" formControlName="defaultCashRatePerKgOlives" />
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>{{ 'season.vatRate' | t }}</mat-label>
+                        <input matInput type="text" inputmode="decimal" formControlName="defaultCashVatRate" />
+                      </mat-form-field>
+                    }
+
+                    <button mat-stroked-button type="submit" [disabled]="savedMillForm.invalid">
+                      <mat-icon>add</mat-icon> {{ 'season.addSavedMillBtn' | t }}
+                    </button>
+                  </form>
+
+                  @if (savedMills().length > 0) {
+                    <div class="stack">
+                      @for (m of savedMills(); track m.id) {
+                        <div class="log-row">
+                          <div>
+                            <strong>{{ m.name }}</strong>
+                            @if (m.location) { <span class="sub"> ({{ m.location }})</span> }
+                            <div class="sub">
+                              @if (m.defaultRetainedPercent !== null) { {{ m.defaultRetainedPercent }}% • }
+                              @if (m.defaultCashRatePerKgOlives !== null) { {{ m.defaultCashRatePerKgOlives }} €/kg (+{{ m.defaultCashVatRate }}% ΦΠΑ) }
+                            </div>
+                          </div>
+                          <button mat-icon-button color="warn" type="button" (click)="deleteSavedMill(m.id)">
+                            <mat-icon>delete</mat-icon>
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </mat-card-content>
+              </mat-card>
+
               <mat-card appearance="outlined">
                 <mat-card-header>
                   <mat-card-title>{{ 'season.millFormTitle' | t }}</mat-card-title>
@@ -406,6 +480,18 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                 <mat-card-content>
                   <form [formGroup]="millForm" (ngSubmit)="submitMillBatch()" class="stack-form">
                     <div class="inline-grid">
+                      @if (savedMills().length > 0) {
+                        <mat-form-field appearance="outline">
+                          <mat-label>{{ 'season.selectSavedMill' | t }}</mat-label>
+                          <mat-select formControlName="seasonMillId" (selectionChange)="onSavedMillSelected($event.value)">
+                            <mat-option [value]="null">{{ 'season.manualMillOption' | t }}</mat-option>
+                            @for (m of savedMills(); track m.id) {
+                              <mat-option [value]="m.id">{{ m.name }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                      }
+
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'season.millDate' | t }}</mat-label>
                         <input matInput type="date" formControlName="millDate" />
@@ -418,7 +504,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'season.olivesWeightKg' | t }}</mat-label>
-                        <input matInput type="text" inputmode="decimal" formControlName="olivesWeightKg" />
+                        <input matInput type="text" inputmode="decimal" formControlName="olivesWeightKg" (input)="recomputeSavedMillCashFee()" />
                       </mat-form-field>
 
                       <mat-form-field appearance="outline">
@@ -604,6 +690,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
             <div class="tab-body">
               <app-season-sales-panel
                 [seasonId]="activeSeasonId()!"
+                [seasons]="seasons()"
                 [editableFields]="editableFields()"
                 [overview]="salesOverview()"
                 (changed)="reloadSeasonData(activeSeasonId()!)">
@@ -732,6 +819,7 @@ export class SeasonWorkspaceComponent implements OnInit {
   );
 
   readonly plannerItems = signal<SeasonFieldPlanDto[]>([]);
+  readonly savedMills = signal<SeasonMillDto[]>([]);
   readonly harvestOverview = signal<SeasonHarvestOverviewDto | null>(null);
   readonly millOverview = signal<SeasonMillOverviewDto | null>(null);
   readonly careOverview = signal<SeasonCareOverviewDto | null>(null);
@@ -775,7 +863,18 @@ export class SeasonWorkspaceComponent implements OnInit {
     unpaidFamilyWorkerDays: [null as string | number | null, [decimalValidator({ min: 0, max: 2000 })]]
   });
 
+  readonly savedMillForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(200)]],
+    location: [''],
+    defaultPaymentMethod: [MillPaymentMethod.OilRetention, [Validators.required]],
+    defaultRetainedPercent: ['10' as string | number | null, [decimalValidator({ min: 0, max: 100 })]],
+    defaultCashRatePerKgOlives: [null as string | number | null, [decimalValidator({ min: 0, max: 50, maxDecimals: 4 })]],
+    defaultCashVatRate: ['13' as string | number, [decimalValidator({ min: 0, max: 100 })]],
+    defaultExtractionTempClass: [ExtractionTemperatureClass.ColdExtraction]
+  });
+
   readonly millForm = this.fb.group({
+    seasonMillId: [null as string | null],
     millDate: [this.todayIso, [Validators.required]],
     millName: [''],
     olivesWeightKg: ['1000' as string | number, [decimalValidator({ required: true, min: 1, max: 5000000 })]],
@@ -834,6 +933,7 @@ export class SeasonWorkspaceComponent implements OnInit {
     });
 
     this.seasonsService.getHarvestLogs(seasonId).subscribe(ov => this.harvestOverview.set(ov));
+    this.seasonsService.getMills(seasonId).subscribe(list => this.savedMills.set(list));
     this.seasonsService.getMillBatches(seasonId).subscribe(ov => this.millOverview.set(ov));
     this.seasonsService.getCareLogs(seasonId).subscribe(ov => this.careOverview.set(ov));
     this.seasonsService.getWaterLogs(seasonId).subscribe(ov => this.waterOverview.set(ov));
@@ -943,7 +1043,19 @@ export class SeasonWorkspaceComponent implements OnInit {
         unpaidFamilyWorkerDays: parseLocalizedDecimal(raw.unpaidFamilyWorkerDays),
         notes: null
       })
-      .subscribe(() => this.reloadSeasonData(seasonId));
+      .subscribe(() => {
+        this.harvestForm.patchValue({
+          crewName: '',
+          workersCount: null,
+          hasPaidWorkers: false,
+          paidWorkerDays: null,
+          laborTotalCost: null,
+          unpaidFamilyWorkerDays: null
+        });
+        this.harvestForm.markAsPristine();
+        this.harvestForm.markAsUntouched();
+        this.reloadSeasonData(seasonId);
+      });
   }
 
   deleteHarvestLog(logId: string): void {
@@ -983,6 +1095,75 @@ export class SeasonWorkspaceComponent implements OnInit {
     }
   }
 
+  createSavedMill(): void {
+    const seasonId = this.activeSeasonId();
+    if (!seasonId || this.savedMillForm.invalid) return;
+    const raw = this.savedMillForm.getRawValue();
+
+    this.seasonsService
+      .createMill(seasonId, {
+        name: raw.name ?? '',
+        location: raw.location || null,
+        defaultPaymentMethod: raw.defaultPaymentMethod ?? MillPaymentMethod.OilRetention,
+        defaultRetainedPercent: parseLocalizedDecimal(raw.defaultRetainedPercent),
+        defaultCashRatePerKgOlives: parseLocalizedDecimal(raw.defaultCashRatePerKgOlives),
+        defaultCashVatRate: parseLocalizedDecimal(raw.defaultCashVatRate) ?? 13,
+        defaultExtractionTempClass: raw.defaultExtractionTempClass ?? ExtractionTemperatureClass.ColdExtraction,
+        notes: null
+      })
+      .subscribe(() => {
+        this.savedMillForm.reset({
+          name: '',
+          location: '',
+          defaultPaymentMethod: MillPaymentMethod.OilRetention,
+          defaultRetainedPercent: '10',
+          defaultCashRatePerKgOlives: null,
+          defaultCashVatRate: '13',
+          defaultExtractionTempClass: ExtractionTemperatureClass.ColdExtraction
+        });
+        this.reloadSeasonData(seasonId);
+      });
+  }
+
+  deleteSavedMill(millId: string): void {
+    const seasonId = this.activeSeasonId();
+    if (!seasonId) return;
+    this.seasonsService.deleteMill(seasonId, millId).subscribe(() => this.reloadSeasonData(seasonId));
+  }
+
+  onSavedMillSelected(millId: string | null): void {
+    if (!millId) return;
+    const mill = this.savedMills().find(m => m.id === millId);
+    if (!mill) return;
+
+    this.millForm.patchValue({
+      millName: mill.name,
+      paymentMethod: mill.defaultPaymentMethod,
+      millRetainedPercent: mill.defaultRetainedPercent,
+      extractionTempClass: mill.defaultExtractionTempClass
+    });
+
+    this.recomputeMillRetainedOil();
+    this.recomputeSavedMillCashFee();
+  }
+
+  recomputeSavedMillCashFee(): void {
+    const millId = this.millForm.controls.seasonMillId.value;
+    if (!millId) return;
+    const mill = this.savedMills().find(m => m.id === millId);
+    if (!mill || !mill.defaultCashRatePerKgOlives) return;
+
+    const olives = parseLocalizedDecimal(this.millForm.controls.olivesWeightKg.value) ?? 0;
+    if (olives <= 0) return;
+
+    const netFee = Math.round(olives * mill.defaultCashRatePerKgOlives * 100) / 100;
+    const vatFee = Math.round(netFee * (mill.defaultCashVatRate / 100) * 100) / 100;
+    this.millForm.patchValue({
+      millCashFeeNet: netFee,
+      millCashVatAmount: vatFee
+    });
+  }
+
   submitMillBatch(): void {
     const seasonId = this.activeSeasonId();
     if (!seasonId || this.millForm.invalid) return;
@@ -998,6 +1179,7 @@ export class SeasonWorkspaceComponent implements OnInit {
 
     this.seasonsService
       .createMillBatch(seasonId, {
+        seasonMillId: raw.seasonMillId,
         millDate: raw.millDate!,
         millName: raw.millName || null,
         olivesWeightKg: parseLocalizedDecimal(raw.olivesWeightKg) ?? 0,
@@ -1015,7 +1197,20 @@ export class SeasonWorkspaceComponent implements OnInit {
         fieldAllocations: allocations,
         notes: null
       })
-      .subscribe(() => this.reloadSeasonData(seasonId));
+      .subscribe(() => {
+        this.millForm.patchValue({
+          olivesWeightKg: '',
+          oilProducedKg: '',
+          millRetainedOilKg: '0',
+          millCashFeeNet: '0',
+          millCashVatAmount: '0',
+          acidityPercent: null,
+          extractionTempCelsius: null
+        });
+        this.millForm.markAsPristine();
+        this.millForm.markAsUntouched();
+        this.reloadSeasonData(seasonId);
+      });
   }
 
   deleteMillBatch(batchId: string): void {

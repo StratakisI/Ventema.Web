@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +13,10 @@ import { SeasonsService } from '../../core/services/seasons.service';
 import { FieldSummaryDto } from '../../core/models/field.models';
 import {
   CareCategory,
+  FieldOilObligationDto,
+  HarvestSeasonDto,
   OilBuyerType,
+  OilDistributionType,
   SeasonCareOverviewDto,
   SeasonSalesOverviewDto,
   SeasonWaterOverviewDto,
@@ -257,7 +260,18 @@ export class SeasonCarePanelComponent implements OnChanges {
         vatRate: parseLocalizedDecimal(raw.vatRate) ?? 0,
         notes: null
       })
-      .subscribe(() => this.changed.emit());
+      .subscribe(() => {
+        this.form.patchValue({
+          productName: '',
+          targetPest: '',
+          quantityApplied: null,
+          laborDays: null,
+          netCost: null
+        });
+        this.form.markAsPristine();
+        this.form.markAsUntouched();
+        this.changed.emit();
+      });
   }
 
   remove(id: string): void {
@@ -475,7 +489,17 @@ export class SeasonWaterPanelComponent implements OnChanges {
         cost: parseLocalizedDecimal(raw.cost),
         notes: raw.notes || null
       })
-      .subscribe(() => this.changed.emit());
+      .subscribe(() => {
+        this.form.patchValue({
+          waterVolumeCubicMeters: null,
+          rainfallMm: null,
+          cost: null,
+          notes: ''
+        });
+        this.form.markAsPristine();
+        this.form.markAsUntouched();
+        this.changed.emit();
+      });
   }
 
   remove(id: string): void {
@@ -508,6 +532,15 @@ export class SeasonWaterPanelComponent implements OnChanges {
           <form [formGroup]="form" (ngSubmit)="submit()" class="stack-form">
             <div class="inline-grid">
               <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.saleSourceSeason' | t }}</mat-label>
+                <mat-select formControlName="saleSeasonId" (selectionChange)="refreshSelectedStock()">
+                  @for (s of seasons; track s.id) {
+                    <mat-option [value]="s.id">{{ s.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
                 <mat-label>{{ 'season.saleDate' | t }}</mat-label>
                 <input matInput type="date" formControlName="saleDate" />
               </mat-form-field>
@@ -529,7 +562,7 @@ export class SeasonWaterPanelComponent implements OnChanges {
 
               <mat-form-field appearance="outline">
                 <mat-label>{{ 'season.saleScopeField' | t }}</mat-label>
-                <mat-select formControlName="fieldId">
+                <mat-select formControlName="fieldId" (selectionChange)="refreshSelectedStock()">
                   <mat-option [value]="null">— {{ 'season.allocSeason' | t }} —</mat-option>
                   @for (f of editableFields; track f.id) {
                     <mat-option [value]="f.id">{{ f.name }}</mat-option>
@@ -571,8 +604,19 @@ export class SeasonWaterPanelComponent implements OnChanges {
               }
             </div>
 
+            <div class="stock-row">
+              <span class="sub">
+                {{ 'season.availableUnsoldOil' | t }}:
+                <strong>{{ availableUnsoldKg() }} kg</strong>
+                ({{ availableUnsoldTins() }} {{ 'season.tinsUnit' | t }})
+              </span>
+              @if (exceedsUnsoldOil()) {
+                <span class="error-text">{{ 'season.exceedsUnsoldOil' | t }}</span>
+              }
+            </div>
+
             <div class="right-align">
-              <button mat-flat-button type="submit" [disabled]="form.invalid">
+              <button mat-flat-button type="submit" [disabled]="form.invalid || exceedsUnsoldOil()">
                 {{ 'season.addSaleBtn' | t }}
               </button>
             </div>
@@ -586,9 +630,61 @@ export class SeasonWaterPanelComponent implements OnChanges {
             {{ 'season.kpiSalesRevenue' | t }}: <strong>{{ overview.totalRevenueNet }} €</strong> ({{ overview.totalRevenueGross }} € gross)
           </mat-chip>
           <mat-chip>
-            {{ 'season.kpiRemainingOil' | t }}: <strong>{{ overview.remainingUnsoldOilKg }} kg</strong> ({{ overview.remainingUnsoldOilTins }} {{ 'season.tinsUnit' | t }})
+            {{ 'season.kpiRemainingOil' | t }}: <strong>{{ overview.yourRemainingUnsoldOilKg }} kg</strong> ({{ overview.yourRemainingUnsoldOilTins }} {{ 'season.tinsUnit' | t }})
           </mat-chip>
         </mat-chip-set>
+
+        @if (overview.obligations.length > 0 || overview.distributions.length > 0) {
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>{{ 'season.distributionsTitle' | t }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content class="stack-sm">
+              @for (ob of overview.obligations; track ob.fieldId + '-' + ob.distributionType) {
+                <div class="log-row">
+                  <div>
+                    <strong>{{ ob.fieldName }}</strong>
+                    —
+                    {{ (ob.distributionType === DistType.OilRent ? 'season.distTypeOilRent' : 'season.distTypeMisaka') | t }}
+                    @if (ob.defaultRecipientName) { ({{ ob.defaultRecipientName }}) }
+                    <div class="sub">
+                      {{ 'season.distOwed' | t }}: <strong>{{ ob.owedOilKg }} kg</strong> •
+                      {{ 'season.distDelivered' | t }}: <strong>{{ ob.deliveredOilKg }} kg</strong> •
+                      {{ 'season.distPending' | t }}: <strong>{{ ob.pendingOilKg }} kg</strong>
+                    </div>
+                  </div>
+                  @if (ob.pendingOilKg > 0) {
+                    <button mat-stroked-button color="primary" type="button" (click)="markGiven(ob)">
+                      <mat-icon>check_circle</mat-icon>
+                      {{ 'season.distMarkGiven' | t }} ({{ ob.pendingOilKg }} kg)
+                    </button>
+                  } @else {
+                    <span class="settled-badge">{{ 'season.distSettled' | t }}</span>
+                  }
+                </div>
+              }
+
+              @if (overview.distributions.length > 0) {
+                <h4>{{ 'season.distHistoryTitle' | t }}</h4>
+                @for (d of overview.distributions; track d.id) {
+                  <div class="log-row">
+                    <div>
+                      <strong>{{ d.deliveryDate }}</strong> — {{ d.fieldName }}
+                      ({{ (d.distributionType === DistType.OilRent ? 'season.distTypeOilRent' : 'season.distTypeMisaka') | t }})
+                      @if (d.recipientName) { • {{ d.recipientName }} }
+                      <div class="sub">
+                        <strong>{{ d.quantityOilKg }} kg</strong> ({{ d.quantityOilTins }} {{ 'season.tinsUnit' | t }})
+                      </div>
+                    </div>
+                    <button mat-icon-button color="warn" type="button" (click)="removeDistribution(d.id)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                }
+              }
+            </mat-card-content>
+          </mat-card>
+        }
 
         <h3>{{ 'season.salesHistoryTitle' | t }}</h3>
         <div class="stack">
@@ -637,22 +733,30 @@ export class SeasonWaterPanelComponent implements OnChanges {
       border-radius: 8px;
     }
     .sub { font-size: 13px; color: #566454; }
+    .stock-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .error-text { font-size: 13px; color: #b71c1c; font-weight: 500; }
+    .settled-badge { font-size: 13px; color: #2e7d32; font-weight: 600; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
   `]
 })
-export class SeasonSalesPanelComponent {
+export class SeasonSalesPanelComponent implements OnChanges {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly seasonsService = inject(SeasonsService);
 
   @Input({ required: true }) seasonId!: string;
+  @Input() seasons: HarvestSeasonDto[] = [];
   @Input() editableFields: FieldSummaryDto[] = [];
   @Input() overview: SeasonSalesOverviewDto | null = null;
   @Output() readonly changed = new EventEmitter<void>();
 
   readonly Buyer = OilBuyerType;
+  readonly DistType = OilDistributionType;
   private readonly todayIso = new Date().toISOString().slice(0, 10);
+  readonly selectedStockOverview = signal<SeasonSalesOverviewDto | null>(null);
 
   readonly form = this.fb.group({
+    saleSeasonId: ['', [Validators.required]],
     saleDate: [this.todayIso, [Validators.required]],
     buyerType: [OilBuyerType.Wholesale, [Validators.required]],
     buyerName: [''],
@@ -664,6 +768,36 @@ export class SeasonSalesPanelComponent {
     vatRate: [this.auth.currentUser()?.suggestedVatRate ?? 13 as string | number, [decimalValidator({ min: 0, max: 100 })]]
   });
 
+  readonly availableUnsoldKg = computed(() => {
+    const active = this.selectedStockOverview() ?? this.overview;
+    return active?.yourRemainingUnsoldOilKg ?? 0;
+  });
+
+  readonly availableUnsoldTins = computed(() => {
+    const active = this.selectedStockOverview() ?? this.overview;
+    return active?.yourRemainingUnsoldOilTins ?? 0;
+  });
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['seasonId'] && this.seasonId) {
+      this.form.controls.saleSeasonId.setValue(this.seasonId);
+      this.refreshSelectedStock();
+    } else if (changes['overview'] && this.overview && this.form.controls.saleSeasonId.value === this.seasonId && !this.form.controls.fieldId.value) {
+      this.selectedStockOverview.set(this.overview);
+    }
+  }
+
+  refreshSelectedStock(): void {
+    const targetSeasonId = this.form.controls.saleSeasonId.value || this.seasonId;
+    if (!targetSeasonId) return;
+    const fieldId = this.form.controls.fieldId.value || undefined;
+    this.seasonsService.getSales(targetSeasonId, fieldId).subscribe(ov => this.selectedStockOverview.set(ov));
+  }
+
+  exceedsUnsoldOil(): boolean {
+    return this.resolvedKg() > this.availableUnsoldKg();
+  }
+
   resolvedKg(): number {
     const val = parseLocalizedDecimal(this.form.controls.quantityInput.value) ?? 0;
     const mode = this.form.controls.unitMode.value;
@@ -673,10 +807,11 @@ export class SeasonSalesPanelComponent {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.exceedsUnsoldOil()) return;
     const raw = this.form.getRawValue();
+    const targetSeasonId = raw.saleSeasonId || this.seasonId;
     this.seasonsService
-      .createSale(this.seasonId, {
+      .createSale(targetSeasonId, {
         saleDate: raw.saleDate!,
         quantityOilKg: this.resolvedKg(),
         pricePerKgNet: parseLocalizedDecimal(raw.pricePerKgNet) ?? 0,
@@ -687,10 +822,46 @@ export class SeasonSalesPanelComponent {
         vatRate: raw.includesVat ? (parseLocalizedDecimal(raw.vatRate) ?? 0) : 0,
         notes: null
       })
-      .subscribe(() => this.changed.emit());
+      .subscribe(() => {
+        this.form.patchValue({
+          buyerName: '',
+          quantityInput: ''
+        });
+        this.form.markAsPristine();
+        this.form.markAsUntouched();
+        this.refreshSelectedStock();
+        this.changed.emit();
+      });
   }
 
   remove(id: string): void {
-    this.seasonsService.deleteSale(this.seasonId, id).subscribe(() => this.changed.emit());
+    this.seasonsService.deleteSale(this.seasonId, id).subscribe(() => {
+      this.refreshSelectedStock();
+      this.changed.emit();
+    });
+  }
+
+  markGiven(ob: FieldOilObligationDto): void {
+    if (ob.pendingOilKg <= 0) return;
+    this.seasonsService
+      .createDistribution(this.seasonId, {
+        fieldId: ob.fieldId,
+        distributionType: ob.distributionType,
+        deliveryDate: this.todayIso,
+        quantityOilKg: ob.pendingOilKg,
+        stakeholderId: ob.stakeholderId,
+        recipientName: ob.defaultRecipientName
+      })
+      .subscribe(() => {
+        this.refreshSelectedStock();
+        this.changed.emit();
+      });
+  }
+
+  removeDistribution(distributionId: string): void {
+    this.seasonsService.deleteDistribution(this.seasonId, distributionId).subscribe(() => {
+      this.refreshSelectedStock();
+      this.changed.emit();
+    });
   }
 }

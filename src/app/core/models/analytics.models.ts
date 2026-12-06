@@ -19,6 +19,13 @@ export interface FieldSeasonAnalyticsDto {
   fieldName: string;
   ownershipType: FieldOwnershipType;
   rentOilPaidKg: number;
+  yourOilSharePercent: number;
+  yourExpenseSharePercent: number;
+  yourNetOilKg: number;
+  yourNetOilLiters: number;
+  yourNetOilTins: number;
+  yourCashExpenses: number;
+  yourCashBreakEvenPerKgOil: number | null;
   areaStremmata: number | null;
   totalTrees: number | null;
   harvestedOlivesKg: number;
@@ -41,6 +48,22 @@ export interface FieldSeasonAnalyticsDto {
   missingHintCodes: string[];
 }
 
+export interface MillAnalyticsDto {
+  seasonMillId: string | null;
+  millName: string;
+  batchesCount: number;
+  olivesPressedKg: number;
+  grossOilKg: number;
+  netOilKg: number;
+  netOilLiters: number;
+  netOilTins: number;
+  averageYieldPercent: number | null;
+  averageAcidityPercent: number | null;
+  bestAcidityPercent: number | null;
+  millRetainedOilKg: number;
+  millCashFees: number;
+}
+
 export interface SeasonAnalyticsDashboardDto {
   seasonId: string;
   seasonName: string;
@@ -52,18 +75,28 @@ export interface SeasonAnalyticsDashboardDto {
   totalNetOilKg: number;
   totalNetOilLiters: number;
   totalNetOilTins: number;
+  totalOilRentPaidKg: number;
+  totalMisakaPartnerOilKg: number;
+  yourNetOilShareKg: number;
+  yourNetOilShareLiters: number;
+  yourNetOilShareTins: number;
   overallExtractionYieldPercent: number | null;
   totalOilSoldKg: number;
   remainingUnsoldOilKg: number;
+  yourRemainingUnsoldOilKg: number;
   totalSalesRevenueNet: number;
   totalSalesVat: number;
   totalSalesRevenueGross: number;
   expenses: ExpenseBreakdownDto;
+  yourCashExpenses: number;
   overallCashBreakEvenPerKgOil: number | null;
+  yourCashBreakEvenPerKgOil: number | null;
   overallEconomicBreakEvenPerKgOil: number | null;
   realizedCashNetProfit: number;
+  yourRealizedNetProfit: number;
   realizedEconomicNetProfit: number;
   fields: FieldSeasonAnalyticsDto[];
+  byMill: MillAnalyticsDto[];
 }
 
 export interface SeasonTrendPointDto {
