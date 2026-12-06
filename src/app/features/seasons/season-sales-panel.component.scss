@@ -1,0 +1,25 @@
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.stack-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.inline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+.checkbox-center { display: flex; align-items: center; }
+.right-align { display: flex; justify-content: flex-end; }
+.log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #dce5d9;
+  border-radius: 8px;
+}
+.sub { font-size: 13px; color: #566454; }
+.stock-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.error-text { font-size: 13px; color: #b71c1c; font-weight: 500; }
+.settled-badge { font-size: 13px; color: #2e7d32; font-weight: 600; }
+.stack-sm { display: flex; flex-direction: column; gap: 10px; }

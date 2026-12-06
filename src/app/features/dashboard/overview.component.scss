@@ -1,0 +1,82 @@
+.home-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+.hero-subtitle {
+  margin: 0;
+  color: #4f5d4d;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 720px;
+}
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #d7e1d4;
+  border-radius: 12px;
+  padding: 16px;
+}
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.season-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #1d3b20;
+}
+.completeness-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef5ec;
+  color: #234726;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.kpi {
+  background: #f7faf6;
+  border: 1px solid #e1e9de;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.kpi .label {
+  font-size: 12px;
+  color: #546352;
+}
+.kpi strong {
+  font-size: 19px;
+  color: #1d3b20;
+}
+.kpi .sub {
+  font-size: 12px;
+  color: #566454;
+}
+.neg {
+  color: #b71c1c !important;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}

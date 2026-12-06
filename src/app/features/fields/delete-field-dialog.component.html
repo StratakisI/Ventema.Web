@@ -1,0 +1,64 @@
+@if (step() === 1) {
+  <h2 mat-dialog-title class="title-row">
+    <mat-icon color="warn">warning</mat-icon>
+    <span>{{ 'fields.deleteTitle' | t }}</span>
+  </h2>
+
+  <mat-dialog-content class="dialog-stack">
+    <div class="danger-box">
+      {{ 'fields.deleteWarning' | t }}
+    </div>
+
+    <p class="prompt-text">
+      {{ 'fields.deleteTypePrompt' | t }}
+      <strong>{{ data.fieldName }}</strong>
+    </p>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <input
+        matInput
+        [(ngModel)]="typedName"
+        [placeholder]="data.fieldName"
+        autocomplete="off" />
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="dialogRef.close(false)">
+      {{ 'common.cancel' | t }}
+    </button>
+    <button
+      mat-flat-button
+      color="warn"
+      type="button"
+      [disabled]="typedName.trim() !== data.fieldName"
+      (click)="step.set(2)">
+      {{ 'fields.deleteStep1Btn' | t }}
+    </button>
+  </mat-dialog-actions>
+} @else {
+  <h2 mat-dialog-title class="title-row">
+    <mat-icon color="warn">delete_forever</mat-icon>
+    <span>{{ 'fields.deleteFinalTitle' | t }}</span>
+  </h2>
+
+  <mat-dialog-content class="dialog-stack">
+    <p class="final-text">
+      {{ 'fields.deleteFinalMessage' | t }}
+    </p>
+    <div class="target-name">{{ data.fieldName }}</div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="step.set(1)">
+      {{ 'common.back' | t }}
+    </button>
+    <button
+      mat-flat-button
+      color="warn"
+      type="button"
+      (click)="dialogRef.close(true)">
+      {{ 'fields.deleteConfirmBtn' | t }}
+    </button>
+  </mat-dialog-actions>
+}

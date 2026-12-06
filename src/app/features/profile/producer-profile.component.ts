@@ -24,87 +24,8 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     MatSnackBarModule,
     TranslatePipe
   ],
-  template: `
-    <div class="page-container">
-      <mat-card class="profile-card" appearance="outlined">
-        <mat-card-header>
-          <mat-card-title>{{ 'profile.title' | t }}</mat-card-title>
-          <mat-card-subtitle>{{ 'profile.subtitle' | t }}</mat-card-subtitle>
-        </mat-card-header>
-
-        <mat-card-content>
-          <form [formGroup]="form" (ngSubmit)="save()" class="profile-form">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'auth.displayName' | t }}</mat-label>
-              <input matInput formControlName="displayName" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.language' | t }}</mat-label>
-              <mat-select formControlName="preferredLanguage">
-                <mat-option value="el">Ελληνικά (Greek)</mat-option>
-                <mat-option value="en">English</mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.taxRegime' | t }}</mat-label>
-              <mat-select formControlName="taxRegime" (selectionChange)="onTaxRegimeChanged($event.value)">
-                <mat-option [value]="TaxRegime.Private">{{ 'profile.regimePrivate' | t }}</mat-option>
-                <mat-option [value]="TaxRegime.SpecialRegime">{{ 'profile.regimeSpecial' | t }}</mat-option>
-                <mat-option [value]="TaxRegime.StandardRegime">{{ 'profile.regimeStandard' | t }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.defaultVatRate' | t }}</mat-label>
-              <input matInput type="number" step="0.5" formControlName="defaultVatRate" />
-            </mat-form-field>
-
-            <div class="weights-row">
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.defaultSackWeightKg' | t }}</mat-label>
-                <input matInput type="number" step="0.5" formControlName="defaultSackWeightKg" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.defaultCrateWeightKg' | t }}</mat-label>
-                <input matInput type="number" step="0.5" formControlName="defaultCrateWeightKg" />
-              </mat-form-field>
-            </div>
-
-            <div class="actions">
-              <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
-                {{ 'profile.save' | t }}
-              </button>
-            </div>
-          </form>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  `,
-  styles: [`
-    .profile-card {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 8px;
-    }
-    .profile-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 20px;
-    }
-    .weights-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-    }
-  `]
+  templateUrl: './producer-profile.component.html',
+  styleUrl: './producer-profile.component.scss'
 })
 export class ProducerProfileComponent implements OnInit {
   private readonly fb = inject(FormBuilder);

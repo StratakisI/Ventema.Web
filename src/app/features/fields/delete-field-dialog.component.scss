@@ -1,0 +1,38 @@
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.dialog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 460px;
+}
+.danger-box {
+  background: #fdf2f2;
+  border: 1px solid #f5c2c2;
+  color: #9e1c1c;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.prompt-text, .final-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.full-width {
+  width: 100%;
+}
+.target-name {
+  font-weight: 600;
+  font-size: 16px;
+  padding: 8px 12px;
+  background: #f5f7f4;
+  border: 1px solid #dce4d9;
+  border-radius: 6px;
+}

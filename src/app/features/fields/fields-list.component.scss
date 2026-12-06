@@ -1,0 +1,39 @@
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.header-row h1 {
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+.subtitle {
+  margin: 0;
+  color: #526050;
+}
+.empty-card {
+  padding: 24px;
+  text-align: center;
+}
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.chips-row {
+  margin-top: 8px;
+}
+.filter-bar {
+  margin-bottom: 16px;
+  overflow-x: auto;
+}

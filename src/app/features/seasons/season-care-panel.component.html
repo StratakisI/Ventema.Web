@@ -1,0 +1,142 @@
+<div class="stack">
+  @if (editableFields.length > 0) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'season.careFormTitle' | t }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="stack-form">
+          <div class="inline-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.performedAt' | t }}</mat-label>
+              <input matInput type="date" formControlName="performedAt" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.planField' | t }}</mat-label>
+              <mat-select formControlName="fieldId">
+                @for (f of editableFields; track f.id) {
+                  <mat-option [value]="f.id">{{ f.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.careCategory' | t }}</mat-label>
+              <mat-select formControlName="category">
+                <mat-option [value]="Category.Fertilizer">{{ 'season.catFertilizer' | t }}</mat-option>
+                <mat-option [value]="Category.PestSpray">{{ 'season.catPestSpray' | t }}</mat-option>
+                <mat-option [value]="Category.MechanicalTillage">{{ 'season.catTillage' | t }}</mat-option>
+                <mat-option [value]="Category.WeedSpray">{{ 'season.catWeedSpray' | t }}</mat-option>
+                <mat-option [value]="Category.Pruning">{{ 'season.catPruning' | t }}</mat-option>
+                <mat-option [value]="Category.OtherExpense">{{ 'season.catOther' | t }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            @if (form.controls.category.value === Category.MechanicalTillage) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.tillageSubType' | t }}</mat-label>
+                <mat-select formControlName="tillageSubType">
+                  <mat-option [value]="Tillage.Orgoma">{{ 'season.tillageOrgoma' | t }}</mat-option>
+                  <mat-option [value]="Tillage.Kaliergitis">{{ 'season.tillageKaliergitis' | t }}</mat-option>
+                  <mat-option [value]="Tillage.Freza">{{ 'season.tillageFreza' | t }}</mat-option>
+                  <mat-option [value]="Tillage.Aletri">{{ 'season.tillageAletri' | t }}</mat-option>
+                  <mat-option [value]="Tillage.Other">{{ 'season.tillageOther' | t }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            }
+          </div>
+
+          <div class="inline-grid">
+            @if (
+              form.controls.category.value === Category.Fertilizer ||
+              form.controls.category.value === Category.PestSpray ||
+              form.controls.category.value === Category.WeedSpray
+            ) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.productName' | t }}</mat-label>
+                <input matInput formControlName="productName" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.quantityApplied' | t }}</mat-label>
+                <input matInput type="number" step="0.5" formControlName="quantityApplied" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.quantityUnit' | t }}</mat-label>
+                <input matInput formControlName="quantityUnit" />
+              </mat-form-field>
+            }
+
+            @if (
+              form.controls.category.value === Category.PestSpray ||
+              form.controls.category.value === Category.Pruning
+            ) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'season.targetPest' | t }}</mat-label>
+                <input matInput formControlName="targetPestOrPurpose" />
+              </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.laborDays' | t }}</mat-label>
+              <input matInput type="text" inputmode="decimal" formControlName="laborDays" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.netCost' | t }}</mat-label>
+              <input matInput type="text" inputmode="decimal" formControlName="netCost" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'season.vatRate' | t }}</mat-label>
+              <input matInput type="text" inputmode="decimal" formControlName="vatRate" />
+            </mat-form-field>
+          </div>
+
+          <div class="right-align">
+            <button mat-flat-button type="submit" [disabled]="form.invalid">
+              {{ 'season.addCareBtn' | t }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (overview) {
+    <mat-chip-set>
+      <mat-chip>{{ 'season.catFertilizer' | t }}: {{ overview.fertilizerTotalCost }} €</mat-chip>
+      <mat-chip>{{ 'season.catPestSpray' | t }}: {{ overview.pestSprayTotalCost }} €</mat-chip>
+      <mat-chip>{{ 'season.catTillage' | t }}: {{ overview.tillageTotalCost }} €</mat-chip>
+      <mat-chip>{{ 'season.catWeedSpray' | t }}: {{ overview.weedSprayTotalCost }} €</mat-chip>
+      <mat-chip>{{ 'season.catPruning' | t }}: {{ overview.pruningTotalCost }} €</mat-chip>
+    </mat-chip-set>
+
+    <h3>{{ 'season.careHistoryTitle' | t }}</h3>
+    <div class="stack">
+      @for (c of overview.entries; track c.id) {
+        <div class="log-row">
+          <div>
+            <strong>{{ c.performedAt }}</strong> — <strong>{{ c.fieldName }}</strong> •
+            {{ categoryKey(c.category) | t }}
+            @if (c.category === Category.MechanicalTillage && c.tillageSubType !== Tillage.None) {
+              ({{ tillageKey(c.tillageSubType) | t }})
+            }
+            <div class="sub">
+              @if (c.productName) { {{ c.productName }} }
+              @if (c.quantityApplied) { ({{ c.quantityApplied }} {{ c.quantityUnit ?? '' }}) • }
+              @if (c.targetPestOrPurpose) { {{ c.targetPestOrPurpose }} • }
+              <strong>{{ c.totalCost }} €</strong>
+              @if (c.vatAmount > 0) { ({{ c.netCost }} € + {{ c.vatAmount }} € ΦΠΑ) }
+            </div>
+          </div>
+          <button mat-icon-button color="warn" type="button" (click)="remove(c.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,76 @@
+<mat-toolbar class="top-toolbar">
+  <a routerLink="/" class="brand">
+    <mat-icon>spa</mat-icon>
+    <span>{{ 'app.title' | t }}</span>
+  </a>
+
+  <span class="spacer"></span>
+
+  @if (auth.isAuthenticated()) {
+    <nav class="desktop-nav">
+      <a mat-button routerLink="/" routerLinkActive="active-nav" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>home</mat-icon> {{ 'app.nav.overview' | t }}
+      </a>
+      <a mat-button routerLink="/fields" routerLinkActive="active-nav">
+        <mat-icon>landscape</mat-icon> {{ 'app.nav.fields' | t }}
+      </a>
+      <a mat-button routerLink="/season" routerLinkActive="active-nav">
+        <mat-icon>agriculture</mat-icon> {{ 'app.nav.season' | t }}
+      </a>
+      <a mat-button routerLink="/analytics" routerLinkActive="active-nav">
+        <mat-icon>bar_chart</mat-icon> {{ 'app.nav.analytics' | t }}
+      </a>
+      <a mat-button routerLink="/profile" routerLinkActive="active-nav">
+        <mat-icon>person</mat-icon> {{ 'app.nav.profile' | t }}
+      </a>
+      <button mat-button (click)="auth.logout()">
+        <mat-icon>logout</mat-icon> {{ 'app.nav.logout' | t }}
+      </button>
+    </nav>
+
+    <button mat-icon-button class="mobile-only" (click)="auth.logout()" [attr.aria-label]="'app.nav.logout' | t">
+      <mat-icon>logout</mat-icon>
+    </button>
+  } @else {
+    <a mat-button routerLink="/login">
+      <mat-icon>login</mat-icon> {{ 'app.nav.login' | t }}
+    </a>
+    <a mat-button routerLink="/register">
+      <mat-icon>person_add</mat-icon> {{ 'app.nav.register' | t }}
+    </a>
+  }
+
+  <button mat-stroked-button class="lang-toggle" (click)="toggleLanguage()">
+    <mat-icon>translate</mat-icon>
+    <span>{{ i18n.lang() === 'el' ? 'EN' : 'ΕΛ' }}</span>
+  </button>
+</mat-toolbar>
+
+<main [class.has-bottom-nav]="auth.isAuthenticated()">
+  <router-outlet></router-outlet>
+</main>
+
+@if (auth.isAuthenticated()) {
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a routerLink="/" routerLinkActive="active-tab" [routerLinkActiveOptions]="{ exact: true }">
+      <mat-icon>home</mat-icon>
+      <span>{{ 'app.nav.overview' | t }}</span>
+    </a>
+    <a routerLink="/fields" routerLinkActive="active-tab">
+      <mat-icon>landscape</mat-icon>
+      <span>{{ 'app.nav.fields' | t }}</span>
+    </a>
+    <a routerLink="/season" routerLinkActive="active-tab">
+      <mat-icon>agriculture</mat-icon>
+      <span>{{ 'app.nav.season' | t }}</span>
+    </a>
+    <a routerLink="/analytics" routerLinkActive="active-tab">
+      <mat-icon>bar_chart</mat-icon>
+      <span>{{ 'app.nav.analytics' | t }}</span>
+    </a>
+    <a routerLink="/profile" routerLinkActive="active-tab">
+      <mat-icon>person</mat-icon>
+      <span>{{ 'app.nav.profile' | t }}</span>
+    </a>
+  </nav>
+}
