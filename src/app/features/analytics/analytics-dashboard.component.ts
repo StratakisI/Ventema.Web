@@ -131,6 +131,43 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
               <strong>{{ d.remainingUnsoldOilKg }} kg</strong>
             </div>
           }
+          @if (d.totalOilRentPaidKg > 0 || d.totalMisakaPartnerOilKg > 0) {
+            <div class="kpi">
+              <span class="label">{{ 'analytics.kpiYourNetOil' | t }}</span>
+              <strong>{{ d.yourNetOilShareKg }} kg</strong>
+              <span class="sub">{{ d.yourNetOilShareLiters }} L • {{ d.yourNetOilShareTins }} {{ 'season.tinsUnit' | t }}</span>
+            </div>
+            @if (d.totalOilRentPaidKg > 0) {
+              <div class="kpi">
+                <span class="label">{{ 'analytics.kpiRentOilDeduction' | t }}</span>
+                <strong class="neg">-{{ d.totalOilRentPaidKg }} kg</strong>
+              </div>
+            }
+            @if (d.totalMisakaPartnerOilKg > 0) {
+              <div class="kpi">
+                <span class="label">{{ 'analytics.kpiMisakaPartnerOil' | t }}</span>
+                <strong class="neg">-{{ d.totalMisakaPartnerOilKg }} kg</strong>
+              </div>
+            }
+            @if (d.yourCashBreakEvenPerKgOil !== null) {
+              <div class="kpi">
+                <span class="label">{{ 'analytics.kpiYourBreakEven' | t }}</span>
+                <strong>{{ d.yourCashBreakEvenPerKgOil }} €/kg</strong>
+              </div>
+            }
+            @if (d.totalSalesRevenueNet > 0) {
+              <div class="kpi">
+                <span class="label">{{ 'analytics.kpiYourProfit' | t }}</span>
+                <strong [class.neg]="d.yourRealizedNetProfit < 0">{{ d.yourRealizedNetProfit }} €</strong>
+              </div>
+            }
+            @if (d.totalNetOilKg > 0) {
+              <div class="kpi">
+                <span class="label">{{ 'analytics.kpiYourUnsold' | t }}</span>
+                <strong>{{ d.yourRemainingUnsoldOilKg }} kg</strong>
+              </div>
+            }
+          }
         </div>
 
         <!-- Expense breakdown -->
@@ -202,6 +239,17 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
                   @if (f.harvestPaceKgPerWorkerDay !== null) { <div>{{ 'analytics.pacePerWorker' | t }}: {{ f.harvestPaceKgPerWorkerDay }}</div> }
                   @if (f.bestAcidityPercent !== null) { <div>{{ 'analytics.acidity' | t }}: {{ f.bestAcidityPercent }}%</div> }
                   @if (f.cashBreakEvenPerKgOil !== null) { <div>{{ 'analytics.kpiBreakEvenCash' | t }}: {{ f.cashBreakEvenPerKgOil }} €/kg</div> }
+                  @if (f.rentOilPaidKg > 0 || f.yourOilSharePercent < 100 || f.yourExpenseSharePercent < 100) {
+                    <div>
+                      {{ 'analytics.yourShareLabel' | t }}: <strong>{{ f.yourNetOilKg }} kg</strong> ({{ f.yourNetOilLiters }} L / {{ f.yourNetOilTins }} {{ 'season.tinsUnit' | t }})@if (f.yourOilSharePercent < 100) { • {{ f.yourOilSharePercent }}% }
+                    </div>
+                    @if (f.yourExpenseSharePercent < 100) {
+                      <div>{{ 'analytics.yourExpensesLabel' | t }}: {{ f.yourCashExpenses }} € ({{ f.yourExpenseSharePercent }}%)</div>
+                    }
+                    @if (f.yourCashBreakEvenPerKgOil !== null && f.yourCashBreakEvenPerKgOil !== f.cashBreakEvenPerKgOil) {
+                      <div>{{ 'analytics.yourBreakEvenLabel' | t }}: <strong>{{ f.yourCashBreakEvenPerKgOil }} €/kg</strong></div>
+                    }
+                  }
                 </div>
                 @if (f.missingHintCodes.length > 0) {
                   <div class="muted hint-small">{{ ('analytics.hint_' + f.missingHintCodes[0]) | t }}</div>
@@ -210,6 +258,30 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
             </mat-card>
           }
         </div>
+
+        <!-- Per-olive-mill analysis -->
+        @if (d.byMill.length > 0) {
+          <h2>{{ 'analytics.millsTitle' | t }}</h2>
+          <div class="field-grid">
+            @for (m of d.byMill; track m.millName + (m.seasonMillId ?? '')) {
+              <mat-card appearance="outlined">
+                <mat-card-header>
+                  <mat-icon mat-card-avatar>factory</mat-icon>
+                  <mat-card-title>{{ m.millName }}</mat-card-title>
+                  <mat-card-subtitle>{{ m.batchesCount }} {{ 'analytics.millBatchesCount' | t }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content class="metric-list">
+                  <div>{{ m.olivesPressedKg }} kg → <strong>{{ m.netOilKg }} kg</strong> ({{ m.netOilLiters }} L / {{ m.netOilTins }} {{ 'season.tinsUnit' | t }})</div>
+                  @if (m.averageYieldPercent !== null) { <div>{{ 'analytics.kpiYield' | t }}: {{ m.averageYieldPercent }}%</div> }
+                  @if (m.averageAcidityPercent !== null) { <div>{{ 'analytics.avgAcidity' | t }}: {{ m.averageAcidityPercent }}%</div> }
+                  @if (m.bestAcidityPercent !== null) { <div>{{ 'analytics.acidity' | t }}: {{ m.bestAcidityPercent }}%</div> }
+                  @if (m.millRetainedOilKg > 0) { <div>{{ 'analytics.millRetainedTotal' | t }}: {{ m.millRetainedOilKg }} kg</div> }
+                  @if (m.millCashFees > 0) { <div>{{ 'analytics.millCashTotal' | t }}: {{ m.millCashFees }} €</div> }
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        }
       }
 
       <!-- Multi-season trends -->

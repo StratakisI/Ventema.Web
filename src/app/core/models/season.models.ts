@@ -1,4 +1,5 @@
 import {
+  FieldOwnershipType,
   FieldWeatherAdvisoryLevel,
   RoadAccessType,
   WetWeatherAccess
@@ -148,6 +149,30 @@ export interface UpsertHarvestLogPayload {
   notes: string | null;
 }
 
+export interface SeasonMillDto {
+  id: string;
+  seasonId: string;
+  name: string;
+  location: string | null;
+  defaultPaymentMethod: MillPaymentMethod;
+  defaultRetainedPercent: number | null;
+  defaultCashRatePerKgOlives: number | null;
+  defaultCashVatRate: number;
+  defaultExtractionTempClass: ExtractionTemperatureClass;
+  notes: string | null;
+}
+
+export interface UpsertSeasonMillPayload {
+  name: string;
+  location: string | null;
+  defaultPaymentMethod: MillPaymentMethod;
+  defaultRetainedPercent: number | null;
+  defaultCashRatePerKgOlives: number | null;
+  defaultCashVatRate: number;
+  defaultExtractionTempClass: ExtractionTemperatureClass;
+  notes: string | null;
+}
+
 export interface MillBatchFieldDto {
   id: string;
   fieldId: string;
@@ -164,6 +189,7 @@ export interface MillBatchFieldDto {
 export interface MillBatchDto {
   id: string;
   seasonId: string;
+  seasonMillId: string | null;
   millDate: string;
   millName: string | null;
   olivesWeightKg: number;
@@ -219,6 +245,7 @@ export interface UpsertMillBatchPayload {
   allocationMode: MillAllocationMode;
   fieldAllocations: { fieldId: string; customSharePercent?: number | null }[];
   notes: string | null;
+  seasonMillId?: string | null;
 }
 
 export enum CareCategory {
@@ -364,6 +391,48 @@ export interface OilSaleDto {
   notes: string | null;
 }
 
+export enum OilDistributionType {
+  OilRent = 0,
+  MisakaShare = 1
+}
+
+export interface OilDistributionDto {
+  id: string;
+  seasonId: string;
+  fieldId: string;
+  fieldName: string;
+  distributionType: OilDistributionType;
+  stakeholderId: string | null;
+  recipientName: string | null;
+  deliveryDate: string;
+  quantityOilKg: number;
+  quantityOilLiters: number;
+  quantityOilTins: number;
+  notes: string | null;
+}
+
+export interface FieldOilObligationDto {
+  fieldId: string;
+  fieldName: string;
+  ownershipType: FieldOwnershipType;
+  distributionType: OilDistributionType;
+  stakeholderId: string | null;
+  defaultRecipientName: string | null;
+  owedOilKg: number;
+  deliveredOilKg: number;
+  pendingOilKg: number;
+}
+
+export interface CreateOilDistributionPayload {
+  fieldId: string;
+  distributionType: OilDistributionType;
+  deliveryDate: string;
+  quantityOilKg: number;
+  stakeholderId?: string | null;
+  recipientName?: string | null;
+  notes?: string | null;
+}
+
 export interface SeasonSalesOverviewDto {
   seasonId: string;
   totalNetOilProducedKg: number;
@@ -377,6 +446,15 @@ export interface SeasonSalesOverviewDto {
   totalVatCollected: number;
   totalRevenueGross: number;
   entries: OilSaleDto[];
+  yourNetOilKg: number;
+  yourRemainingUnsoldOilKg: number;
+  yourRemainingUnsoldOilTins: number;
+  oilRentOwedKg: number;
+  oilRentDeliveredKg: number;
+  misakaPartnerOilOwedKg: number;
+  misakaPartnerOilDeliveredKg: number;
+  obligations: FieldOilObligationDto[];
+  distributions: OilDistributionDto[];
 }
 
 export interface UpsertOilSalePayload {
