@@ -1,0 +1,50 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$green-palette,
+      tertiary: mat.$yellow-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background-color: #f6f8f5;
+  color: #1b2419;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 12px;
+}
+
+@media (min-width: 768px) {
+  .page-container {
+    padding: 24px 16px;
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* Mobile-friendly touch targets */
+button[mat-flat-button],
+button[mat-stroked-button],
+a[mat-flat-button],
+a[mat-stroked-button] {
+  min-height: 44px;
+}
